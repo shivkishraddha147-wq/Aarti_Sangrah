@@ -1,6 +1,6 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: 'hi', mode: 'dev', fs: 1, night: false, idx: 0, pages: [], itemStart: {}, busy: false, last: null};
+  var S = {lang: 'hi', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, last: null};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
@@ -11,18 +11,20 @@
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
     if (typeof j.fs === 'number' && j.fs >= 0.8 && j.fs <= 1.7) S.fs = j.fs;
     S.night = !!j.night;
+    if (typeof j.vol === 'number' && j.vol >= 0 && j.vol <= 1) S.vol = j.vol;
     S.last = j.last || null;
   } catch (e) {}
   function save() {
-    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, last: S.last})); } catch (e) {}
+    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, last: S.last})); } catch (e) {}
   }
 
   /* ---------- helpers ---------- */
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function D(s, sa) {
+  function tlOf(it) { return it.sa ? 'sa' : (it.tl || null); }
+  function D(s, t) {
     if (!s) return '';
     if (S.mode !== 'rom') return s;
-    var lang = sa ? 'sa' : S.lang;
+    var lang = t === true ? 'sa' : (t || S.lang);
     return s.split('\n').map(function (l) { return Translit.tx(l, lang); }).join('\n');
   }
   function B() { return BOOKS[S.lang]; }
@@ -51,14 +53,14 @@
   function runTitle(p) {
     if (!p) return '';
     if (p.kind === 'index') return D(B().indexTitle);
-    if (p.kind === 'item') { var it = B().items[p.item]; return D(it.title, it.sa); }
+    if (p.kind === 'item') { var it = B().items[p.item]; return D(it.title, tlOf(it)); }
     return '';
   }
   function cover() {
     var b = B(), cont = '';
     if (S.last && S.last.lang === S.lang && b.items[S.last.item] && S.itemStart[S.last.item] != null) {
       var it = b.items[S.last.item];
-      cont = '<button class="cov-cont" data-resume="1">' + (S.mode === 'rom' ? 'Pichla page: ' : 'पिछला पन्ना: ') + esc(D(it.title, it.sa)) + '</button>';
+      cont = '<button class="cov-cont" data-resume="1">' + (S.mode === 'rom' ? 'Pichla page: ' : 'पिछला पन्ना: ') + esc(D(it.title, tlOf(it))) + '</button>';
     }
     return '<div class="cov"><div class="cov-frame"><div class="cov-om">ॐ</div>' +
       '<div class="cov-inv">' + esc(D(b.invoke)) + '</div>' +
@@ -139,15 +141,15 @@
       b.items.forEach(function (it, k) { if (it.cat === c) list.push(k); });
       if (!list.length) return;
       ib.push({t: 'ixc', x: D(b.cats[c])});
-      list.forEach(function (k) { ib.push({t: 'ixe', k: k, x: D(b.items[k].title, b.items[k].sa), sub: D(b.items[k].sub, b.items[k].sa)}); });
+      list.forEach(function (k) { ib.push({t: 'ixe', k: k, x: D(b.items[k].title, tlOf(b.items[k])), sub: D(b.items[k].sub, tlOf(b.items[k]))}); });
     });
     S.itemStart = {};
     var ip = paginate(ib, function (arr) { return {kind: 'index', blocks: arr}; });
     pages = pages.concat(ip);
     /* items */
     b.items.forEach(function (it, k) {
-      var blocks = [{t: 'title', x: D(it.title, it.sa), sub: D(it.sub, it.sa), bi: -1}];
-      it.blocks.forEach(function (bl, bi) { blocks.push({t: bl.t, x: D(bl.x, it.sa), bi: bi}); });
+      var blocks = [{t: 'title', x: D(it.title, tlOf(it)), sub: D(it.sub, tlOf(it)), bi: -1}];
+      it.blocks.forEach(function (bl, bi) { blocks.push({t: bl.t, x: D(bl.x, tlOf(it)), bi: bi}); });
       var ps = paginate(blocks, function (arr) {
         return {kind: 'item', item: k, blocks: arr, bi0: arr[0].bi};
       });
@@ -237,6 +239,72 @@
     try { book.animate([{opacity: 0}, {opacity: 1}], {duration: 220}); } catch (e) {}
   }
 
+
+  /* ---------- ghanti (temple bell) ---------- */
+  /*BELL_START*/
+  function makeBellURL() {
+    var sr = 22050, dur = 6.4, n = Math.floor(sr * dur), buf = new Float32Array(n);
+    var parts = [[1, 1.0, 1.4], [2.01, 0.55, 0.9], [2.76, 0.45, 0.6], [4.07, 0.3, 0.4], [5.4, 0.2, 0.25], [6.9, 0.12, 0.15]];
+    var strikes = [0, 0.55, 1.15, 1.65, 2.25, 2.8, 3.4, 3.95, 4.55, 5.1], base = [1180, 1255];
+    strikes.forEach(function (t0, k) {
+      var f0 = base[k % 2], amp = 0.8 + ((k * 37) % 20) / 100, start = Math.floor(t0 * sr), len = Math.floor(3.5 * sr);
+      for (var i = 0; i < len; i++) {
+        var t = i / sr, s = 0;
+        for (var q = 0; q < parts.length; q++) s += parts[q][1] * Math.exp(-t / parts[q][2]) * Math.sin(2 * Math.PI * f0 * parts[q][0] * t);
+        if (t < 0.004) s += (Math.random() * 2 - 1) * 0.5 * (1 - t / 0.004);
+        buf[(start + i) % n] += amp * s * (t < 0.002 ? t / 0.002 : 1);
+      }
+    });
+    var peak = 0, i2;
+    for (i2 = 0; i2 < n; i2++) if (Math.abs(buf[i2]) > peak) peak = Math.abs(buf[i2]);
+    var g = 0.85 / (peak || 1), bytes = new ArrayBuffer(44 + n * 2), v = new DataView(bytes);
+    function ws(o, str) { for (var z = 0; z < str.length; z++) v.setUint8(o + z, str.charCodeAt(z)); }
+    ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
+    for (i2 = 0; i2 < n; i2++) v.setInt16(44 + i2 * 2, Math.max(-1, Math.min(1, buf[i2] * g)) * 32767, true);
+    return {url: URL.createObjectURL(new Blob([bytes], {type: 'audio/wav'})), samples: buf, gain: g};
+  }
+  /*BELL_END*/
+  var bellAudio = null, toastT = null;
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function bellUI() {
+    var b = $('#bell'); b.classList.toggle('on', S.bell); b.setAttribute('aria-pressed', S.bell ? 'true' : 'false');
+    $('#vol').style.visibility = S.bell ? 'visible' : 'hidden';
+  }
+  function bellSet(on) {
+    if (!on) {
+      S.bell = false;
+      if (bellAudio) { try { bellAudio.pause(); } catch (e) {} }
+      bellUI(); return;
+    }
+    try {
+      if (!bellAudio) {
+        bellAudio = new Audio(makeBellURL().url);
+        bellAudio.loop = true;
+        bellAudio.preload = 'auto';
+        bellAudio.addEventListener('pause', function () { if (S.bell) { S.bell = false; bellUI(); } });
+        try {
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({title: 'घंटी · Ghanti', artist: 'आरती संग्रह'});
+            navigator.mediaSession.setActionHandler('pause', function () { bellSet(false); });
+            navigator.mediaSession.setActionHandler('play', function () { bellSet(true); });
+          }
+        } catch (e2) {}
+      }
+      bellAudio.volume = S.vol;
+      var pr = bellAudio.play();
+      S.bell = true; bellUI();
+      if (pr && pr.catch) pr.catch(function () { S.bell = false; bellUI(); toast(S.mode === 'rom' ? 'Ghanti nahi baj saki. Dobara dabayein.' : 'घंटी नहीं बज सकी। फिर से दबाएँ।'); });
+    } catch (e) { S.bell = false; bellUI(); toast('Audio support nahi mila'); }
+  }
+  $('#vol').value = S.vol;
+  $('#vol').addEventListener('input', function (e) { S.vol = +e.target.value; if (bellAudio) bellAudio.volume = S.vol; save(); });
+  window.__makeBell = makeBellURL;
+
   /* ---------- gestures ---------- */
   var gs = null;
   stage.addEventListener('pointerdown', function (e) {
@@ -300,6 +368,7 @@
     } else if (t.id === 'prev') turn(-1);
     else if (t.id === 'next') turn(1);
     else if (t.id === 'btnIdx') goTo(1);
+    else if (t.id === 'bell') bellSet(!S.bell);
     else if (t.hasAttribute('data-l')) {
       var l = t.getAttribute('data-l');
       if (l !== S.lang) {
@@ -325,6 +394,7 @@
 
   /* ---------- start ---------- */
   document.body.classList.toggle('night', S.night);
+  bellUI();
   rebuild({kind: 'cover'});
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!S.busy) rebuild(anchorOf(S.idx)); });
   window.__app = S; window.__goTo = goTo;
