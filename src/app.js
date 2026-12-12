@@ -136,7 +136,7 @@
     var b = B(), pages = [{kind: 'cover'}];
     /* index */
     var ib = [{t: 'ixh', x: D(b.indexTitle)}];
-    ['aarti', 'katha', 'prarthana'].forEach(function (c) {
+    ['aarti', 'katha', 'chalisa', 'prarthana'].forEach(function (c) {
       var list = [];
       b.items.forEach(function (it, k) { if (it.cat === c) list.push(k); });
       if (!list.length) return;
