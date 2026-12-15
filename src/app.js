@@ -1,21 +1,21 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: 'hi', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, last: null};
+  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, recent: [], cur: null};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
   /* ---------- storage ---------- */
   try {
     var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
-    if (j.lang === 'hi' || j.lang === 'mr') S.lang = j.lang;
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
     if (typeof j.fs === 'number' && j.fs >= 0.8 && j.fs <= 1.7) S.fs = j.fs;
     S.night = !!j.night;
     if (typeof j.vol === 'number' && j.vol >= 0 && j.vol <= 1) S.vol = j.vol;
-    S.last = j.last || null;
+    if (j.favs) { ['hi', 'mr'].forEach(function (l) { if (Array.isArray(j.favs[l])) S.favs[l] = j.favs[l].filter(function (x) { return typeof x === 'string'; }); }); }
+    if (Array.isArray(j.recent)) S.recent = j.recent.filter(function (x) { return x && typeof x.t === 'string' && (x.l === 'hi' || x.l === 'mr'); }).slice(0, 20);
   } catch (e) {}
   function save() {
-    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, last: S.last})); } catch (e) {}
+    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, recent: S.recent})); } catch (e) {}
   }
 
   /* ---------- helpers ---------- */
@@ -27,7 +27,39 @@
     var lang = t === true ? 'sa' : (t || S.lang);
     return s.split('\n').map(function (l) { return Translit.tx(l, lang); }).join('\n');
   }
-  function B() { return BOOKS[S.lang]; }
+  function B() { return BOOKS[S.lang || 'hi']; }
+  function dn(n) { return String(n).replace(/\d/g, function (d) { return '०१२३४५६७८९'.charAt(d); }); }
+  var MODS = [
+    {id: 'aarti', cat: 'aarti', ic: '🪔', hi: 'आरती', mr: 'आरती', en: 'Aarti'},
+    {id: 'chalisa', cat: 'chalisa', ic: '📿', hi: 'चालीसा', mr: 'चालीसा', en: 'Chalisa'},
+    {id: 'katha', cat: 'katha', ic: '📖', hi: 'कथा', mr: 'कथा', en: 'Katha'},
+    {id: 'sapt', cat: 'saptashati', ic: '🔱', hi: 'दुर्गा सप्तशती', mr: 'दुर्गा सप्तशती', en: 'Durga Saptashati'},
+    {id: 'prarthana', cat: 'prarthana', ic: '🙏', hi: 'प्रार्थना · स्तोत्र', mr: 'प्रार्थना · स्तोत्र', en: 'Prarthana'},
+    {id: 'jaap', cat: 'jaap', ic: '🕉️', hi: 'जाप', mr: 'जप', en: 'Jaap'},
+    {id: 'sundar', cat: 'sundar', ic: '🚩', hi: 'सुंदरकांड', mr: 'सुंदरकांड', en: 'Sundarkand'},
+    {id: 'manas', cat: 'manas', ic: '🏹', hi: 'रामचरितमानस', mr: 'रामचरितमानस', en: 'Ram Charit Manas'},
+    {id: 'gita', cat: 'gita', ic: '☸️', hi: 'भगवद् गीता', mr: 'भगवद्गीता', en: 'Bhagwat Gita'},
+    {id: 'fav', ic: '♥', hi: 'पसंदीदा', mr: 'आवडते', en: 'Favourites'},
+    {id: 'recent', ic: '🕘', hi: 'हाल में पढ़े', mr: 'नुकतेच वाचलेले', en: 'Recent'}
+  ];
+  function modOf(id) { for (var i = 0; i < MODS.length; i++) if (MODS[i].id === id || MODS[i].cat === id) return MODS[i]; return MODS[0]; }
+  function modName(m) { return m[S.lang || 'hi']; }
+  function titleIdx(l) { var o = {}; BOOKS[l].items.forEach(function (it, k) { o[it.title] = k; }); return o; }
+  function itemsOf(id, l) {
+    var b = BOOKS[l], m = modOf(id), out = [];
+    if (id === 'fav') { var ti = titleIdx(l); S.favs[l].forEach(function (t) { if (ti[t] != null) out.push(ti[t]); }); return out; }
+    if (id === 'recent') { var t2 = titleIdx(l); S.recent.forEach(function (r) { if (r.l === l && t2[r.t] != null && out.length < 10) out.push(t2[r.t]); }); return out; }
+    b.items.forEach(function (it, k) { if (it.cat === m.cat) out.push(k); });
+    return out;
+  }
+  function isFav(k) { return S.favs[S.lang].indexOf(B().items[k].title) >= 0; }
+  function subOf(it) {
+    var s = it.sub || '';
+    if (it.cat !== 'katha') return s;
+    var n = 0; it.blocks.forEach(function (b) { if (b.t === 'h' && /अध्याय/.test(b.x)) n++; });
+    s = s.replace(/\s*·?\s*(पाँच|पाच)\s*अध्याय/, '').replace(/^\s*·\s*/, '');
+    return dn(n || 1) + ' अध्याय' + (s ? ' · ' + s : '');
+  }
 
   function blockHTML(b) {
     switch (b.t) {
@@ -52,21 +84,17 @@
   }
   function runTitle(p) {
     if (!p) return '';
-    if (p.kind === 'index') return D(B().indexTitle);
+    if (p.kind === 'index') return D(modName(modOf(S.mod)));
     if (p.kind === 'item') { var it = B().items[p.item]; return D(it.title, tlOf(it)); }
     return '';
   }
   function cover() {
-    var b = B(), cont = '';
-    if (S.last && S.last.lang === S.lang && b.items[S.last.item] && S.itemStart[S.last.item] != null) {
-      var it = b.items[S.last.item];
-      cont = '<button class="cov-cont" data-resume="1">' + (S.mode === 'rom' ? 'Pichla page: ' : 'पिछला पन्ना: ') + esc(D(it.title, tlOf(it))) + '</button>';
-    }
+    var b = B(), m = modOf(S.mod);
     return '<div class="cov"><div class="cov-frame"><div class="cov-om">ॐ</div>' +
       '<div class="cov-inv">' + esc(D(b.invoke)) + '</div>' +
-      '<h1>' + esc(D(b.cover)) + '</h1><div class="cov-sub">' + esc(D(b.coverSub)) + '</div>' +
+      '<h1>' + esc(D(modName(m))) + '</h1><div class="cov-sub">' + esc(D(b.cover)) + '</div>' +
       '<div class="cov-lang">' + esc(D(b.name)) + '</div>' +
-      '<button class="cov-open" data-go="1">' + (S.mode === 'rom' ? 'Kholein' : 'खोलें') + ' ›</button>' + cont +
+      '<button class="cov-open" data-go="1">' + (S.mode === 'rom' ? 'Kholein' : 'खोलें') + ' ›</button>' +
       '<div class="cov-hint">' + (S.mode === 'rom' ? 'page palatne ke liye swipe karein' : 'पन्ना पलटने के लिए स्वाइप करें') + '</div></div></div>';
   }
   function leaf(i, forMeasure) {
@@ -78,7 +106,8 @@
       if (p.kind === 'cover') body = cover();
       else body = p.blocks.map(blockHTML).join('');
     }
-    el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + toggleHTML() + '</div>' +
+    var fv = (p && p.kind === 'item') ? '<button class="fv' + (isFav(p.item) ? ' on' : '') + '" data-fav="' + p.item + '" aria-label="Favourite">' + (isFav(p.item) ? '♥' : '♡') + '</button>' : '';
+    el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + fv + toggleHTML() + '</div>' +
       '<div class="p-body' + (p && p.kind === 'cover' ? ' is-cover' : '') + '">' + body + '</div>' +
       '<div class="p-foot">' + (p && i > 0 ? '— ' + i + ' —' : '&nbsp;') + '</div>';
     return el;
@@ -133,23 +162,33 @@
     measureLeaf = leaf(0, true);
     stage.appendChild(measureLeaf);
     mb = measureLeaf.querySelector('.p-body');
-    var b = B(), pages = [{kind: 'cover'}];
-    /* index */
-    var ib = [{t: 'ixh', x: D(b.indexTitle)}];
-    ['aarti', 'katha', 'chalisa', 'prarthana'].forEach(function (c) {
-      var list = [];
-      b.items.forEach(function (it, k) { if (it.cat === c) list.push(k); });
-      if (!list.length) return;
-      ib.push({t: 'ixc', x: D(b.cats[c])});
-      list.forEach(function (k) { ib.push({t: 'ixe', k: k, x: D(b.items[k].title, tlOf(b.items[k])), sub: D(b.items[k].sub, tlOf(b.items[k]))}); });
-    });
+    var b = B(), pages = [{kind: 'cover'}], m = modOf(S.mod), L = itemsOf(S.mod, S.lang);
+    var ib = [{t: 'ixh', x: D(modName(m))}];
+    function ent(k) { var it = b.items[k]; return {t: 'ixe', k: k, x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it))}; }
+    if (!L.length) {
+      var msg = S.mod === 'fav' ? 'अभी कोई पसंदीदा नहीं है। किसी भी आरती, चालीसा या कथा के पन्ने पर ♡ दबाएँ।' : S.mod === 'recent' ? 'अभी तक कुछ नहीं पढ़ा गया।' : 'इस खंड की सामग्री जल्द जोड़ी जाएगी।';
+      ib.push({t: 'n', x: D(msg)});
+    } else if (S.mod === 'fav') {
+      ['aarti', 'chalisa', 'katha', 'saptashati', 'prarthana', 'jaap', 'sundar', 'manas', 'gita'].forEach(function (c) {
+        var ks = L.filter(function (k) { return b.items[k].cat === c; });
+        if (!ks.length) return;
+        ib.push({t: 'ixc', x: D(modName(modOf(c)))});
+        ks.forEach(function (k) { ib.push(ent(k)); });
+      });
+    } else { var lg = null; L.forEach(function (k) {
+      var it = b.items[k];
+      if (it.grp && it.grp !== lg) { lg = it.grp; ib.push({t: 'ixc', x: D(it.grp)}); }
+      var e = ent(k);
+      if (it.grp) e.x = D(it.title === it.grp ? 'सम्पूर्ण ' + it.grp : it.title.replace(it.grp + ' · ', ''), tlOf(it));
+      ib.push(e);
+    }); }
     S.itemStart = {};
     var ip = paginate(ib, function (arr) { return {kind: 'index', blocks: arr}; });
     pages = pages.concat(ip);
-    /* items */
-    b.items.forEach(function (it, k) {
-      var blocks = [{t: 'title', x: D(it.title, tlOf(it)), sub: D(it.sub, tlOf(it)), bi: -1}];
-      it.blocks.forEach(function (bl, bi) { blocks.push({t: bl.t, x: D(bl.x, tlOf(it)), bi: bi}); });
+    L.forEach(function (k) {
+      var it = b.items[k];
+      var blocks = [{t: 'title', x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it)), bi: -1}];
+      it.blocks.forEach(function (bl, bi) { blocks.push({t: bl.t, x: D(bl.x, bl.sa ? 'sa' : tlOf(it)), bi: bi}); });
       var ps = paginate(blocks, function (arr) {
         return {kind: 'item', item: k, blocks: arr, bi0: arr[0].bi};
       });
@@ -191,9 +230,17 @@
     $('#prev').disabled = S.idx <= 0;
     $('#next').disabled = S.idx >= N - 1;
     var p = S.pages[S.idx];
-    if (p && p.kind === 'item') { S.last = {lang: S.lang, item: p.item, bi: p.bi0}; save(); }
-    document.querySelectorAll('#langSeg button').forEach(function (bt) { bt.classList.toggle('on', bt.getAttribute('data-l') === S.lang); });
-    document.documentElement.lang = S.lang;
+    if (p && p.kind === 'item') noteRecent(p.item);
+    document.documentElement.lang = S.lang || 'hi';
+  }
+  function noteRecent(k) {
+    var t = B().items[k].title, key = S.lang + '|' + t;
+    if (S.cur === key) return;
+    S.cur = key;
+    S.recent = S.recent.filter(function (r) { return !(r.l === S.lang && r.t === t); });
+    S.recent.unshift({l: S.lang, t: t});
+    S.recent = S.recent.slice(0, 20);
+    save();
   }
 
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -239,6 +286,42 @@
     try { book.animate([{opacity: 0}, {opacity: 1}], {duration: 220}); } catch (e) {}
   }
 
+
+
+  /* ---------- views: home (language) / menu (modules) / book ---------- */
+  function tileCount(m) { return itemsOf(m.id, S.lang).length; }
+  function renderHome() {
+    var h = $('#home');
+    function tile(l, nm, en) {
+      var f = S.favs[l].length;
+      return '<button class="tile big" data-pick="' + l + '"><b>' + nm + '</b><i>' + en + '</i>' + (f ? '<span class="tc">♥ ' + dn(f) + '</span>' : '') + '</button>';
+    }
+    h.innerHTML = '<div class="hm"><div class="hm-om">ॐ</div><div class="hm-inv">श्री गणेशाय नमः</div><h1>आरती संग्रह</h1>' +
+      '<div class="hm-sub">भाषा चुनें · Bhasha chunein</div>' + tile('hi', 'हिन्दी', 'Hindi') + tile('mr', 'मराठी', 'Marathi') + '</div>';
+  }
+  function renderMenu() {
+    var h = $('#menu'), html = '<div class="mn-h">' + (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') + '</div><div class="grid">';
+    var order = ['fav', 'recent', 'aarti', 'chalisa', 'katha', 'sapt', 'prarthana', 'jaap', 'sundar', 'manas', 'gita'];
+    order.forEach(function (id) {
+      var m = modOf(id), n = tileCount(m), soon = !n && id !== 'fav' && id !== 'recent';
+      html += '<button class="tile' + (id === 'fav' || id === 'recent' ? ' half' : '') + (soon ? ' soon' : '') + '" data-mod="' + id + '"><span class="ti">' + m.ic + '</span><b>' + esc(modName(m)) + '</b><i>' + esc(m.en) + '</i><span class="tc">' + (soon ? 'जल्द आ रहा है' : dn(n)) + '</span></button>';
+    });
+    h.innerHTML = html + '</div>';
+  }
+  function showView(v, init) {
+    S.view = v;
+    app.setAttribute('data-view', v);
+    if (v === 'home') renderHome();
+    else if (v === 'menu') renderMenu();
+    var m = v === 'book' ? modName(modOf(S.mod)) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'आरती संग्रह';
+    $('.bar .ttl').textContent = v === 'book' ? (S.lang === 'hi' ? 'हिन्दी · ' : 'मराठी · ') + m : m;
+    if (!init) { try { history.pushState({v: v}, ''); } catch (e) {} }
+  }
+  function goBack() {
+    if (S.view === 'book') showView('menu');
+    else if (S.view === 'menu') showView('home');
+  }
+  try { history.replaceState({v: 'home'}, ''); window.addEventListener('popstate', function () { if (S.view !== 'home') { var v = S.view; S.view = v; if (v === 'book') showView('menu', true); else showView('home', true); } }); } catch (e) {}
 
   /* ---------- ghanti (temple bell) ---------- */
   /*BELL_START*/
@@ -356,28 +439,26 @@
     if (!t) return;
     if (t.hasAttribute('data-mode')) {
       var m = t.getAttribute('data-mode');
-      if (m !== S.mode) { var a = anchorOf(S.idx); S.mode = m; save(); rebuild(a); }
+      if (m !== S.mode) { var a = anchorOf(S.idx); S.mode = m; save(); if (S.view === 'book') rebuild(a); }
     } else if (t.hasAttribute('data-item')) {
       goTo(S.itemStart[+t.getAttribute('data-item')]);
     } else if (t.hasAttribute('data-go')) {
       goTo(+t.getAttribute('data-go'));
-    } else if (t.hasAttribute('data-resume')) {
-      var s = S.last, found = S.itemStart[s.item];
-      for (var i = found; i < S.pages.length && S.pages[i].kind === 'item' && S.pages[i].item === s.item; i++) if (S.pages[i].bi0 <= s.bi) found = i;
-      goTo(found);
-    } else if (t.id === 'prev') turn(-1);
-    else if (t.id === 'next') turn(1);
-    else if (t.id === 'btnIdx') goTo(1);
-    else if (t.id === 'bell') bellSet(!S.bell);
-    else if (t.hasAttribute('data-l')) {
-      var l = t.getAttribute('data-l');
-      if (l !== S.lang) {
-        var wasCover = S.idx === 0;
-        S.lang = l; save(); rebuild(wasCover ? {kind: 'cover'} : {kind: 'index', n: 1});
-      }
+    } else if (t.hasAttribute('data-pick')) {
+      S.lang = t.getAttribute('data-pick'); showView('menu');
+    } else if (t.hasAttribute('data-mod')) {
+      S.mod = t.getAttribute('data-mod'); S.cur = null; showView('book'); rebuild({kind: 'cover'});
+    } else if (t.hasAttribute('data-fav')) {
+      var fk = +t.getAttribute('data-fav'), ft = B().items[fk].title, fl = S.favs[S.lang], fi = fl.indexOf(ft);
+      if (fi >= 0) fl.splice(fi, 1); else fl.push(ft);
+      save();
+      document.querySelectorAll('.fv[data-fav="' + fk + '"]').forEach(function (bt) { var on = fi < 0; bt.classList.toggle('on', on); bt.textContent = on ? '♥' : '♡'; });
+      toast(fi < 0 ? (S.mode === 'rom' ? 'Pasandeeda me joda' : 'पसंदीदा में जोड़ा गया ♥') : (S.mode === 'rom' ? 'Pasandeeda se hataya' : 'पसंदीदा से हटाया गया'));
+    } else if (t.id === 'backBtn') {
+      goBack();
     } else if (t.id === 'fPlus' || t.id === 'fMinus') {
       var nf = Math.round((S.fs + (t.id === 'fPlus' ? 0.1 : -0.1)) * 10) / 10;
-      if (nf >= 0.8 && nf <= 1.7 && nf !== S.fs) { var a2 = anchorOf(S.idx); S.fs = nf; save(); rebuild(a2); }
+      if (nf >= 0.8 && nf <= 1.7 && nf !== S.fs) { var a2 = anchorOf(S.idx); S.fs = nf; save(); if (S.view === 'book') rebuild(a2); else app.style.setProperty('--fs', S.fs); }
     } else if (t.id === 'nightBtn') {
       S.night = !S.night; document.body.classList.toggle('night', S.night); save();
     }
@@ -389,13 +470,15 @@
   var rt = null;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { if (!S.busy) rebuild(anchorOf(S.idx)); }, 200);
+    rt = setTimeout(function () { if (!S.busy && S.view === 'book') rebuild(anchorOf(S.idx)); }, 200);
   });
 
   /* ---------- start ---------- */
   document.body.classList.toggle('night', S.night);
   bellUI();
-  rebuild({kind: 'cover'});
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!S.busy) rebuild(anchorOf(S.idx)); });
+  app.style.setProperty('--fs', S.fs);
+  showView('home', true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!S.busy && S.view === 'book') rebuild(anchorOf(S.idx)); });
   window.__app = S; window.__goTo = goTo;
+  window.__open = function (l, m) { S.lang = l; S.mod = m; S.cur = null; showView('book'); rebuild({kind: 'cover'}); };
 })();
