@@ -357,6 +357,21 @@
 
   /* ---------- views: home (language) / menu (modules) / book ---------- */
   function tileCount(m) { return itemsOf(m.id, S.lang).length; }
+  function isStandalone() { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } }
+  var dip = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dip = e; });
+  window.addEventListener('appinstalled', function () { dip = null; var b = document.querySelector('.instb'); if (b) b.style.display = 'none'; });
+  function doInstall() {
+    var n = $('#instn'); if (!n) return;
+    if (dip) { dip.prompt(); try { dip.userChoice.then(function () { dip = null; }); } catch (e) {} return; }
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/i.test(ua), framed = false;
+    try { framed = window.top !== window.self; } catch (e) { framed = true; }
+    var m;
+    if (framed) m = 'इंस्टॉल के लिए इस ऐप का सीधा लिंक Chrome (Android) या Safari (iPhone) में खोलें, फिर यही बटन दबाएँ।';
+    else if (ios) m = 'iPhone: Safari में नीचे Share (⬆︎) दबाएँ → "Add to Home Screen" चुनें।';
+    else m = 'Android: Chrome में ऊपर ⋮ मेन्यू → "Install app" या "Add to Home screen" चुनें।';
+    n.textContent = m;
+  }
   function renderHome() {
     var h = $('#home');
     function tile(l, nm, en) {
@@ -364,7 +379,7 @@
       return '<button class="tile big" data-pick="' + l + '"><b>' + nm + '</b><i>' + en + '</i>' + (f ? '<span class="tc">♥ ' + dn(f) + '</span>' : '') + '</button>';
     }
     h.innerHTML = '<div class="hm"><div class="hm-om">ॐ</div><div class="hm-inv">श्री गणेशाय नमः</div><h1>आरती संग्रह</h1>' +
-      '<div class="hm-sub">भाषा चुनें · Bhasha chunein</div>' + tile('hi', 'हिन्दी', 'Hindi') + tile('mr', 'मराठी', 'Marathi') + '</div>';
+      '<div class="hm-sub">भाषा चुनें · Bhasha chunein</div>' + tile('hi', 'हिन्दी', 'Hindi') + tile('mr', 'मराठी', 'Marathi') + (isStandalone() ? '' : '<button class="instb" data-install="1">📲 ऐप इंस्टॉल करें · Install app</button>') + '<div class="instn" id="instn"></div></div>';
   }
   function renderMenu() {
     var h = $('#menu'), html = '<div class="mn-h">' + (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') + '</div><div class="grid">';
@@ -514,6 +529,8 @@
     if (t.hasAttribute('data-mode')) {
       var m = t.getAttribute('data-mode');
       if (m !== S.mode) { var a = anchorOf(S.idx); S.mode = m; save(); if (S.view === 'book') rebuild(a); }
+    } else if (t.hasAttribute('data-install')) {
+      doInstall();
     } else if (t.hasAttribute('data-jp')) {
       var jk = +t.getAttribute('data-jp'), jkey = jpKey(jk), jn = (S.jp[jkey] || 0) + 1;
       S.jp[jkey] = jn; saveJp();
@@ -556,6 +573,8 @@
       save();
       document.querySelectorAll('.fv[data-fav="' + fk + '"]').forEach(function (bt) { var on = fi < 0; bt.classList.toggle('on', on); bt.textContent = on ? '♥' : '♡'; });
       toast(fi < 0 ? (S.mode === 'rom' ? 'Pasandeeda me joda' : 'पसंदीदा में जोड़ा गया ♥') : (S.mode === 'rom' ? 'Pasandeeda se hataya' : 'पसंदीदा से हटाया गया'));
+    } else if (t.id === 'btnIdx') {
+      if (S.view === 'book') goTo(1);
     } else if (t.id === 'backBtn') {
       goBack();
     } else if (t.id === 'fPlus' || t.id === 'fMinus') {
@@ -583,4 +602,5 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!S.busy && S.view === 'book') rebuild(anchorOf(S.idx)); });
   window.__app = S; window.__goTo = goTo;
   window.__open = function (l, m) { S.lang = l; S.mod = m; S.cur = null; showView('book'); openAtMark(); };
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); } catch (e) {}
 })();
