@@ -28,7 +28,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ixm:active{background:rgba(217,154,30,.3)}
 .ixmi{font-size:1.5rem}
 .jpw{display:flex;flex-direction:column;align-items:center;height:100%;gap:6px;text-align:center}
-.jpm{font-size:calc(1.35rem*var(--fs));font-weight:700;color:var(--accent);line-height:1.25;padding:0 4px;max-height:5.2em;overflow:hidden}
+.jpm{font-size:calc(1.35rem*var(--fs));font-weight:700;color:var(--accent);line-height:1.7;padding:8px 4px 4px;overflow:visible}
+.jpm.lg{font-size:calc(1.08rem*var(--fs));line-height:1.75}
 .jpd{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .jpt{position:relative;display:block;width:min(100%,calc(100vh - 330px),340px);aspect-ratio:1;border-radius:50%;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s}
 .jpt:active{transform:scale(.975)}
@@ -1033,7 +1034,7 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
       '<circle cx="200" cy="200" r="120" fill="none" stroke="rgba(217,154,30,.25)" stroke-width="1" stroke-dasharray="2 5"/>' +
       '<g class="jpb" style="transform:rotate(' + (-n * JSTEP).toFixed(3) + 'deg)"><circle cx="200" cy="200" r="168" fill="none" stroke="#c9a46a" stroke-width="1.4"/>' + beads + '</g>' +
       '<path class="jpp" d="M190 3h20l-10 17z"/></svg>';
-    return '<div class="jpw" data-k="' + b.k + '"><div class="jpm">' + esc(b.x) + '</div>' +
+    return '<div class="jpw" data-k="' + b.k + '"><div class="jpm' + (b.x.length > 22 ? ' lg' : '') + '">' + esc(b.x) + '</div>' +
       '<div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + svg +
       '<span class="jpc"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i><u class="jpr">' + LB('माला', 'Mala') + ' ' + jpNum(pc.done) + (n > 0 && pc.cur === JN ? ' ✓' : '') + '</u></span></button></div>' +
       '<div class="jpf"><span class="jpk">' + LB('कुल जाप', 'Kul jaap') + ': <b>' + jpNum(n) + '</b></span>' +

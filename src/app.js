@@ -95,7 +95,7 @@
       '<circle cx="200" cy="200" r="120" fill="none" stroke="rgba(217,154,30,.25)" stroke-width="1" stroke-dasharray="2 5"/>' +
       '<g class="jpb" style="transform:rotate(' + (-n * JSTEP).toFixed(3) + 'deg)"><circle cx="200" cy="200" r="168" fill="none" stroke="#c9a46a" stroke-width="1.4"/>' + beads + '</g>' +
       '<path class="jpp" d="M190 3h20l-10 17z"/></svg>';
-    return '<div class="jpw" data-k="' + b.k + '"><div class="jpm">' + esc(b.x) + '</div>' +
+    return '<div class="jpw" data-k="' + b.k + '"><div class="jpm' + (b.x.length > 22 ? ' lg' : '') + '">' + esc(b.x) + '</div>' +
       '<div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + svg +
       '<span class="jpc"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i><u class="jpr">' + LB('माला', 'Mala') + ' ' + jpNum(pc.done) + (n > 0 && pc.cur === JN ? ' ✓' : '') + '</u></span></button></div>' +
       '<div class="jpf"><span class="jpk">' + LB('कुल जाप', 'Kul jaap') + ': <b>' + jpNum(n) + '</b></span>' +
