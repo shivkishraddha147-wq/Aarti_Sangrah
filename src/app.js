@@ -1,6 +1,6 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, recent: [], cur: null};
+  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
@@ -12,10 +12,11 @@
     S.night = !!j.night;
     if (typeof j.vol === 'number' && j.vol >= 0 && j.vol <= 1) S.vol = j.vol;
     if (j.favs) { ['hi', 'mr'].forEach(function (l) { if (Array.isArray(j.favs[l])) S.favs[l] = j.favs[l].filter(function (x) { return typeof x === 'string'; }); }); }
+    if (j.marks) { ['hi', 'mr'].forEach(function (l) { var o = j.marks[l]; if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { var v = o[k]; if (v && typeof v.t === 'string' && typeof v.bi === 'number') S.marks[l][k] = {t: v.t, bi: v.bi}; }); }); }
     if (Array.isArray(j.recent)) S.recent = j.recent.filter(function (x) { return x && typeof x.t === 'string' && (x.l === 'hi' || x.l === 'mr'); }).slice(0, 20);
   } catch (e) {}
   function save() {
-    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, recent: S.recent})); } catch (e) {}
+    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, marks: S.marks, recent: S.recent})); } catch (e) {}
   }
 
   /* ---------- helpers ---------- */
@@ -51,6 +52,14 @@
     if (id === 'recent') { var t2 = titleIdx(l); S.recent.forEach(function (r) { if (r.l === l && t2[r.t] != null && out.length < 10) out.push(t2[r.t]); }); return out; }
     b.items.forEach(function (it, k) { if (it.cat === m.cat) out.push(k); });
     return out;
+  }
+  function markMod(k) { return modOf(B().items[k].cat).id; }
+  function markPageIdx(modId) {
+    var mk = S.marks[S.lang][modId]; if (!mk) return -1;
+    var ti = titleIdx(S.lang), k = ti[mk.t], r = -1;
+    if (k == null) return -1;
+    for (var i = 0; i < S.pages.length; i++) { var p = S.pages[i]; if (p.kind === 'item' && p.item === k && p.bi0 <= mk.bi) r = i; }
+    return r;
   }
   function isFav(k) { return S.favs[S.lang].indexOf(B().items[k].title) >= 0; }
   function subOf(it) {
@@ -107,7 +116,9 @@
       else body = p.blocks.map(blockHTML).join('');
     }
     var fv = (p && p.kind === 'item') ? '<button class="fv' + (isFav(p.item) ? ' on' : '') + '" data-fav="' + p.item + '" aria-label="Favourite">' + (isFav(p.item) ? '♥' : '♡') + '</button>' : '';
-    el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + fv + toggleHTML() + '</div>' +
+    var bm = '';
+    if (p && p.kind === 'item') { var bon = markPageIdx(markMod(p.item)) === i; bm = '<button class="fv bm' + (bon ? ' on' : '') + '" data-mark="' + i + '" aria-label="Bookmark">' + (bon ? '🔖' : '🏷') + '</button>'; }
+    el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + bm + fv + toggleHTML() + '</div>' +
       '<div class="p-body' + (p && p.kind === 'cover' ? ' is-cover' : '') + '">' + body + '</div>' +
       '<div class="p-foot">' + (p && i > 0 ? '— ' + i + ' —' : '&nbsp;') + '</div>';
     return el;
@@ -304,7 +315,7 @@
     var order = ['fav', 'recent', 'aarti', 'chalisa', 'katha', 'sapt', 'prarthana', 'jaap', 'sundar', 'manas', 'gita'];
     order.forEach(function (id) {
       var m = modOf(id), n = tileCount(m), soon = !n && id !== 'fav' && id !== 'recent';
-      html += '<button class="tile' + (id === 'fav' || id === 'recent' ? ' half' : '') + (soon ? ' soon' : '') + '" data-mod="' + id + '"><span class="ti">' + m.ic + '</span><b>' + esc(modName(m)) + '</b><i>' + esc(m.en) + '</i><span class="tc">' + (soon ? 'जल्द आ रहा है' : dn(n)) + '</span></button>';
+      html += '<button class="tile' + (id === 'fav' || id === 'recent' ? ' half' : '') + (soon ? ' soon' : '') + '" data-mod="' + id + '"><span class="ti">' + m.ic + '</span><b>' + esc(modName(m)) + '</b><i>' + esc(m.en) + '</i><span class="tc">' + (soon ? 'जल्द आ रहा है' : dn(n) + (S.marks[S.lang][id] ? ' · 🔖' : '')) + '</span></button>';
     });
     h.innerHTML = html + '</div>';
   }
@@ -316,6 +327,13 @@
     var m = v === 'book' ? modName(modOf(S.mod)) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'आरती संग्रह';
     $('.bar .ttl').textContent = v === 'book' ? (S.lang === 'hi' ? 'हिन्दी · ' : 'मराठी · ') + m : m;
     if (!init) { try { history.pushState({v: v}, ''); } catch (e) {} }
+  }
+  function openAtMark() {
+    var mk = S.marks[S.lang][S.mod], ti = titleIdx(S.lang);
+    if (mk && ti[mk.t] != null && S.mod !== 'fav' && S.mod !== 'recent') {
+      rebuild({kind: 'item', item: ti[mk.t], bi: mk.bi});
+      toast(S.mode === 'rom' ? 'Bookmark par pahunche 🔖' : 'बुकमार्क वाले पन्ने पर 🔖');
+    } else rebuild({kind: 'cover'});
   }
   function goBack() {
     if (S.view === 'book') showView('menu');
@@ -447,7 +465,16 @@
     } else if (t.hasAttribute('data-pick')) {
       S.lang = t.getAttribute('data-pick'); showView('menu');
     } else if (t.hasAttribute('data-mod')) {
-      S.mod = t.getAttribute('data-mod'); S.cur = null; showView('book'); rebuild({kind: 'cover'});
+      S.mod = t.getAttribute('data-mod'); S.cur = null; showView('book'); openAtMark();
+    } else if (t.hasAttribute('data-mark')) {
+      var mi = +t.getAttribute('data-mark'), mp = S.pages[mi];
+      if (mp && mp.kind === 'item') {
+        var mm = markMod(mp.item), had = markPageIdx(mm) === mi;
+        if (had) delete S.marks[S.lang][mm]; else S.marks[S.lang][mm] = {t: B().items[mp.item].title, bi: mp.bi0};
+        save();
+        document.querySelectorAll('.bm').forEach(function (bt) { bt.classList.toggle('on', !had); bt.textContent = had ? '🏷' : '🔖'; });
+        toast(had ? (S.mode === 'rom' ? 'Bookmark hataya' : 'बुकमार्क हटाया गया') : (S.mode === 'rom' ? 'Bookmark laga diya 🔖' : 'बुकमार्क लगा दिया 🔖'));
+      }
     } else if (t.hasAttribute('data-fav')) {
       var fk = +t.getAttribute('data-fav'), ft = B().items[fk].title, fl = S.favs[S.lang], fi = fl.indexOf(ft);
       if (fi >= 0) fl.splice(fi, 1); else fl.push(ft);
@@ -480,5 +507,5 @@
   showView('home', true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!S.busy && S.view === 'book') rebuild(anchorOf(S.idx)); });
   window.__app = S; window.__goTo = goTo;
-  window.__open = function (l, m) { S.lang = l; S.mod = m; S.cur = null; showView('book'); rebuild({kind: 'cover'}); };
+  window.__open = function (l, m) { S.lang = l; S.mod = m; S.cur = null; showView('book'); openAtMark(); };
 })();
