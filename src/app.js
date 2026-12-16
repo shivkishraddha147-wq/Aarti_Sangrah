@@ -1,10 +1,12 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null};
+  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
   /* ---------- storage ---------- */
+  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; } catch (e) {}
+  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd})); } catch (e) {} }
   try {
     var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
@@ -70,6 +72,56 @@
     return dn(n || 1) + ' अध्याय' + (s ? ' · ' + s : '');
   }
 
+
+  /* ---------- jaap mala (108 rudraksh) ---------- */
+  var JN = 108, JSTEP = 360 / 108;
+  function jpKey(k) { return S.lang + '|' + B().items[k].title; }
+  function jpCnt(k) { return S.jp[jpKey(k)] || 0; }
+  function jpParts(n) { var done = n > 0 ? Math.floor((n - 1) / JN) : 0; return {cur: n - done * JN, done: done}; }
+  function LB(dv, rm) { return S.mode === 'rom' ? rm : dv; }
+  function jpNum(n) { return S.mode === 'rom' ? String(n) : dn(n); }
+  function jpHTML(b) {
+    var n = jpCnt(b.k), pc = jpParts(n), beads = '';
+    for (var i = 0; i < JN; i++) {
+      var a = (i * JSTEP).toFixed(3), sm = i === 0;
+      beads += '<g transform="rotate(' + a + ' 200 200)"><circle class="bd' + (i < pc.cur ? ' on' : '') + (sm ? ' sm' : '') + '" cx="200" cy="' + (sm ? 30 : 32) + '" r="' + (sm ? 9 : 4.9) + '"/>' +
+        (sm ? '<path class="tas" d="M200 21v-9M196 14l4-8 4 8"/>' : '<path class="gv" d="M198.9 28.6q1.8 3.4 0 6.8"/>') + '</g>';
+    }
+    var svg = '<svg class="jps" viewBox="0 0 400 400" aria-hidden="true"><defs>' +
+      '<radialGradient id="jpRdk" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d9a066"/><stop offset=".5" stop-color="#8a4a22"/><stop offset="1" stop-color="#3a1a0a"/></radialGradient>' +
+      '<radialGradient id="jpGld" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b8"/><stop offset=".55" stop-color="#e3a923"/><stop offset="1" stop-color="#8a5a00"/></radialGradient>' +
+      '<radialGradient id="jpPl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a1410"/><stop offset=".8" stop-color="#3b0b09"/><stop offset="1" stop-color="#240504"/></radialGradient></defs>' +
+      '<circle cx="200" cy="200" r="194" fill="url(#jpPl)" stroke="#d99a1e" stroke-width="2.5"/>' +
+      '<circle cx="200" cy="200" r="120" fill="none" stroke="rgba(217,154,30,.25)" stroke-width="1" stroke-dasharray="2 5"/>' +
+      '<g class="jpb" style="transform:rotate(' + (-n * JSTEP).toFixed(3) + 'deg)"><circle cx="200" cy="200" r="168" fill="none" stroke="#c9a46a" stroke-width="1.4"/>' + beads + '</g>' +
+      '<path class="jpp" d="M190 3h20l-10 17z"/></svg>';
+    return '<div class="jpw" data-k="' + b.k + '"><div class="jpm">' + esc(b.x) + '</div>' +
+      '<div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + svg +
+      '<span class="jpc"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i><u class="jpr">' + LB('माला', 'Mala') + ' ' + jpNum(pc.done) + (n > 0 && pc.cur === JN ? ' ✓' : '') + '</u></span></button></div>' +
+      '<div class="jpf"><span class="jpk">' + LB('कुल जाप', 'Kul jaap') + ': <b>' + jpNum(n) + '</b></span>' +
+      '<span class="jpbs"><button class="jpbtn" data-jpundo="' + b.k + '">−१</button><button class="jpbtn" data-jpsnd="1">' + (S.jsnd ? '🔔' : '🔕') + '</button><button class="jpbtn" data-jpreset="' + b.k + '">' + LB('रीसेट', 'Reset') + '</button></span></div>' +
+      '<div class="jph">' + LB('मोती पर टैप करके जाप करें', 'Moti par tap karke jaap karein') + '</div></div>';
+  }
+  function jpUpdate(root, n) {
+    var pc = jpParts(n);
+    var g = root.querySelector('.jpb'); if (g) g.style.transform = 'rotate(' + (-n * JSTEP).toFixed(3) + 'deg)';
+    var bs = root.querySelectorAll('.bd'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', i < pc.cur);
+    root.querySelector('.jpn').textContent = jpNum(pc.cur);
+    root.querySelector('.jpr').textContent = LB('माला', 'Mala') + ' ' + jpNum(pc.done) + (n > 0 && pc.cur === JN ? ' ✓' : '');
+    root.querySelector('.jpk b').textContent = jpNum(n);
+  }
+  var jAC = null;
+  function jpTick() {
+    if (!S.jsnd) return;
+    try {
+      jAC = jAC || new (window.AudioContext || window.webkitAudioContext)();
+      var o = jAC.createOscillator(), g = jAC.createGain(), t = jAC.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.06);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.28 * S.vol + 0.02, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      o.connect(g); g.connect(jAC.destination); o.start(t); o.stop(t + 0.1);
+    } catch (e) {}
+  }
+
   function blockHTML(b) {
     switch (b.t) {
       case 'title': return '<div class="bt"><div class="orn">❖</div><h2>' + esc(b.x) + '</h2><div class="bs">' + esc(b.sub) + '</div><div class="rule"></div></div>';
@@ -80,7 +132,9 @@
       case 'n': return '<p class="bn">' + esc(b.x) + '</p>';
       case 'ixh': return '<h2 class="ixh">' + esc(b.x) + '</h2>';
       case 'ixc': return '<h3 class="ixc">' + esc(b.x) + '</h3>';
-      case 'ixe': return '<button class="ix" data-item="' + b.k + '"><span class="ixt"><b>' + esc(b.x) + '</b><i>' + esc(b.sub) + '</i></span><span class="ixn">' + (S.itemStart[b.k] != null ? S.itemStart[b.k] : '00') + '</span></button>';
+      case 'ixm': var mpg = markPageIdx(S.mod); return '<button class="ixm" data-gomark="1"><span class="ixmi">🔖</span><span class="ixt"><b>' + esc(b.x) + '</b><i>' + esc(b.sub) + (mpg > 0 ? ' · ' + LB('पन्ना', 'page') + ' ' + jpNum(mpg) : '') + '</i></span></button>';
+      case 'jp': return jpHTML(b);
+      case 'ixe': return '<button class="ix' + (b.mk ? ' mk' : '') + '" data-item="' + b.k + '"><span class="ixt"><b>' + (b.mk ? '🔖 ' : '') + esc(b.x) + '</b><i>' + esc(b.sub) + '</i></span><span class="ixn">' + (S.itemStart[b.k] != null ? S.itemStart[b.k] : '00') + '</span></button>';
     }
     return '';
   }
@@ -175,7 +229,9 @@
     mb = measureLeaf.querySelector('.p-body');
     var b = B(), pages = [{kind: 'cover'}], m = modOf(S.mod), L = itemsOf(S.mod, S.lang);
     var ib = [{t: 'ixh', x: D(modName(m))}];
-    function ent(k) { var it = b.items[k]; return {t: 'ixe', k: k, x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it))}; }
+    var mkk = (S.mod !== 'fav' && S.mod !== 'recent') ? S.marks[S.lang][S.mod] : null;
+    function ent(k) { var it = b.items[k]; return {t: 'ixe', k: k, x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it)), mk: !!(mkk && mkk.t === it.title)}; }
+    if (mkk && titleIdx(S.lang)[mkk.t] != null && L.length) { var mit = b.items[titleIdx(S.lang)[mkk.t]]; ib.push({t: 'ixm', x: D('बुकमार्क पर जाएँ'), sub: D(mit.title, tlOf(mit))}); }
     if (!L.length) {
       var msg = S.mod === 'fav' ? 'अभी कोई पसंदीदा नहीं है। किसी भी आरती, चालीसा या कथा के पन्ने पर ♡ दबाएँ।' : S.mod === 'recent' ? 'अभी तक कुछ नहीं पढ़ा गया।' : 'इस खंड की सामग्री जल्द जोड़ी जाएगी।';
       ib.push({t: 'n', x: D(msg)});
@@ -200,7 +256,7 @@
       var it = b.items[k];
       var blocks = [{t: 'title', x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it)), bi: -1}];
       it.blocks.forEach(function (bl, bi) { blocks.push({t: bl.t, x: D(bl.x, bl.sa ? 'sa' : tlOf(it)), bi: bi}); });
-      var ps = paginate(blocks, function (arr) {
+      var ps = it.jp ? [{kind: 'item', item: k, blocks: [{t: 'jp', x: D(it.blocks[0].x, 'sa'), k: k, bi: 0}], bi0: 0}] : paginate(blocks, function (arr) {
         return {kind: 'item', item: k, blocks: arr, bi0: arr[0].bi};
       });
       S.itemStart[k] = pages.length;
@@ -458,6 +514,24 @@
     if (t.hasAttribute('data-mode')) {
       var m = t.getAttribute('data-mode');
       if (m !== S.mode) { var a = anchorOf(S.idx); S.mode = m; save(); if (S.view === 'book') rebuild(a); }
+    } else if (t.hasAttribute('data-jp')) {
+      var jk = +t.getAttribute('data-jp'), jkey = jpKey(jk), jn = (S.jp[jkey] || 0) + 1;
+      S.jp[jkey] = jn; saveJp();
+      var jr = t.closest('.jpw'); if (jr) jpUpdate(jr, jn);
+      jpTick();
+      var full = jpParts(jn).cur === JN;
+      try { if (navigator.vibrate) navigator.vibrate(full ? [70, 50, 70] : 10); } catch (e) {}
+      if (full) toast(S.mode === 'rom' ? 'Ek mala poori hui 🙏' : 'एक माला पूर्ण हुई 🙏');
+    } else if (t.hasAttribute('data-jpundo')) {
+      var uk = +t.getAttribute('data-jpundo'), ukey = jpKey(uk), un = S.jp[ukey] || 0;
+      if (un > 0) { S.jp[ukey] = un - 1; saveJp(); var ur = t.closest('.jpw'); if (ur) jpUpdate(ur, un - 1); }
+    } else if (t.hasAttribute('data-jpsnd')) {
+      S.jsnd = !S.jsnd; saveJp(); t.textContent = S.jsnd ? '🔔' : '🔕';
+    } else if (t.hasAttribute('data-jpreset')) {
+      var rk = +t.getAttribute('data-jpreset'), rkey = jpKey(rk);
+      if ((S.jp[rkey] || 0) > 0 && window.confirm(S.mode === 'rom' ? 'Is jaap ki ginti 0 karein?' : 'इस जाप की गिनती शून्य करें?')) { S.jp[rkey] = 0; saveJp(); var rr = t.closest('.jpw'); if (rr) jpUpdate(rr, 0); }
+    } else if (t.hasAttribute('data-gomark')) {
+      var gm = markPageIdx(S.mod); if (gm >= 0) goTo(gm);
     } else if (t.hasAttribute('data-item')) {
       goTo(S.itemStart[+t.getAttribute('data-item')]);
     } else if (t.hasAttribute('data-go')) {
@@ -473,6 +547,7 @@
         if (had) delete S.marks[S.lang][mm]; else S.marks[S.lang][mm] = {t: B().items[mp.item].title, bi: mp.bi0};
         save();
         document.querySelectorAll('.bm').forEach(function (bt) { bt.classList.toggle('on', !had); bt.textContent = had ? '🏷' : '🔖'; });
+        var anc = anchorOf(S.idx); rebuild(anc);
         toast(had ? (S.mode === 'rom' ? 'Bookmark hataya' : 'बुकमार्क हटाया गया') : (S.mode === 'rom' ? 'Bookmark laga diya 🔖' : 'बुकमार्क लगा दिया 🔖'));
       }
     } else if (t.hasAttribute('data-fav')) {
