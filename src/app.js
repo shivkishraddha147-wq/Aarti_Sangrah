@@ -1,12 +1,12 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true};
+  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true, jt: 1};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
   /* ---------- storage ---------- */
-  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; } catch (e) {}
-  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd})); } catch (e) {} }
+  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; } catch (e) {}
+  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt})); } catch (e) {} }
   try {
     var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
@@ -77,37 +77,54 @@
   var JN = 108, JSTEP = 360 / 108;
   function jpKey(k) { return S.lang + '|' + B().items[k].title; }
   function jpCnt(k) { return S.jp[jpKey(k)] || 0; }
-  function jpParts(n) { var done = n > 0 ? Math.floor((n - 1) / JN) : 0; return {cur: n - done * JN, done: done}; }
+  var JTG = [1, 3, 5, 11, 21, 27, 54, 108], JGAP = 58;
+  /* done = completed malas, cur = bead 0..108 (0 = meru, start), full = a mala has just been completed */
+  function jpParts(n) { var done = Math.floor(n / JN), r = n - done * JN, full = n > 0 && r === 0; return {cur: full ? JN : r, done: done, full: full, mala: full ? done : done + 1}; }
   function LB(dv, rm) { return S.mode === 'rom' ? rm : dv; }
   function jpNum(n) { return S.mode === 'rom' ? String(n) : dn(n); }
-  function jpHTML(b) {
-    var n = jpCnt(b.k), pc = jpParts(n), beads = '';
-    for (var i = 0; i < JN; i++) {
-      var a = (i * JSTEP).toFixed(3), sm = i === 0;
-      beads += '<g transform="rotate(' + a + ' 200 200)"><circle class="bd' + (i < pc.cur ? ' on' : '') + (sm ? ' sm' : '') + '" cx="200" cy="' + (sm ? 30 : 32) + '" r="' + (sm ? 9 : 4.9) + '"/>' +
-        (sm ? '<path class="tas" d="M200 21v-9M196 14l4-8 4 8"/>' : '<path class="gv" d="M198.9 28.6q1.8 3.4 0 6.8"/>') + '</g>';
+  function jpBeadsSvg(pc, n) {
+    var s = '';
+    for (var i = 0; i <= JN + 1; i++) {
+      var y = i * JGAP, mer = (i === 0 || i === JN + 1);
+      if (mer) s += '<g class="mr" data-i="' + i + '"><circle cx="150" cy="' + y + '" r="30" class="bd sm"/><path d="M150 ' + (y + 28) + 'v26" class="tas"/><circle cx="150" cy="' + (y + 58) + '" r="4" class="bd sm"/></g>';
+      else s += '<g class="bg' + (n > 0 && i <= pc.cur ? ' on' : '') + (n > 0 && i === pc.cur ? ' cu' : '') + '" data-i="' + i + '"><circle cx="150" cy="' + y + '" r="25" class="bd"/>' +
+        '<path d="M135 ' + (y - 9) + 'q6 -7 12 0M153 ' + (y + 7) + 'q7 5 12 -2M138 ' + (y + 12) + 'q4 3 9 0M150 ' + (y - 18) + 'v6" class="gv"/></g>';
     }
-    var svg = '<svg class="jps" viewBox="0 0 400 400" aria-hidden="true"><defs>' +
-      '<radialGradient id="jpRdk" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d9a066"/><stop offset=".5" stop-color="#8a4a22"/><stop offset="1" stop-color="#3a1a0a"/></radialGradient>' +
-      '<radialGradient id="jpGld" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b8"/><stop offset=".55" stop-color="#e3a923"/><stop offset="1" stop-color="#8a5a00"/></radialGradient>' +
-      '<radialGradient id="jpPl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a1410"/><stop offset=".8" stop-color="#3b0b09"/><stop offset="1" stop-color="#240504"/></radialGradient></defs>' +
-      '<circle cx="200" cy="200" r="194" fill="url(#jpPl)" stroke="#d99a1e" stroke-width="2.5"/>' +
-      '<circle cx="200" cy="200" r="120" fill="none" stroke="rgba(217,154,30,.25)" stroke-width="1" stroke-dasharray="2 5"/>' +
-      '<g class="jpb" style="transform:rotate(' + (-n * JSTEP).toFixed(3) + 'deg)"><circle cx="200" cy="200" r="168" fill="none" stroke="#c9a46a" stroke-width="1.4"/>' + beads + '</g>' +
-      '<path class="jpp" d="M190 3h20l-10 17z"/></svg>';
-    return '<div class="jpw" data-k="' + b.k + '"><div class="jpm' + (b.x.length > 22 ? ' lg' : '') + '">' + esc(b.x) + '</div>' +
-      '<div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + svg +
-      '<span class="jpc"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i><u class="jpr">' + LB('माला', 'Mala') + ' ' + jpNum(pc.done) + (n > 0 && pc.cur === JN ? ' ✓' : '') + '</u></span></button></div>' +
-      '<div class="jpf"><span class="jpk">' + LB('कुल जाप', 'Kul jaap') + ': <b>' + jpNum(n) + '</b></span>' +
-      '<span class="jpbs"><button class="jpbtn" data-jpundo="' + b.k + '">−१</button><button class="jpbtn" data-jpsnd="1">' + (S.jsnd ? '🔔' : '🔕') + '</button><button class="jpbtn" data-jpreset="' + b.k + '">' + LB('रीसेट', 'Reset') + '</button></span></div>' +
-      '<div class="jph">' + LB('मोती पर टैप करके जाप करें', 'Moti par tap karke jaap karein') + '</div></div>';
+    return s;
   }
-  function jpUpdate(root, n) {
+  function jpBeadY(cur) { return 210 - cur * JGAP; }
+  function jpHTML(b) {
+    var n = jpCnt(b.k), pc = jpParts(n);
+    var mand = '<svg class="jpmd" viewBox="0 0 300 300" aria-hidden="true">';
+    for (var p = 0; p < 12; p++) mand += '<path d="M150 150C130 110 130 60 150 18C170 60 170 110 150 150Z" transform="rotate(' + (p * 30) + ' 150 150)"/>';
+    mand += '<circle cx="150" cy="150" r="146"/><circle cx="150" cy="150" r="108"/><circle cx="150" cy="150" r="70"/></svg>';
+    var svg = '<svg class="jps" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
+      '<radialGradient id="jpRdk" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c98a52"/><stop offset=".55" stop-color="#7a3d1c"/><stop offset="1" stop-color="#2e1407"/></radialGradient>' +
+      '<radialGradient id="jpGld" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d89a22"/><stop offset="1" stop-color="#7a4a00"/></radialGradient></defs>' +
+      '<line x1="150" y1="-3000" x2="150" y2="3000" class="jpl"/>' +
+      '<g class="jpb" style="transform:translateY(' + jpBeadY(pc.cur) + 'px)">' + jpBeadsSvg(pc, n) + '</g></svg>';
+    return '<div class="jpw" data-k="' + b.k + '"><div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + mand + '<span class="jpg"></span>' + svg + '</button></div>' +
+      '<div class="jpcard"><div class="jpm' + (b.x.length > 22 ? ' lg' : '') + '">' + esc(b.x) + '</div>' +
+      '<div class="jpbs"><button class="jpbtn" data-jpsnd="1" aria-label="Sound">' + (S.jsnd ? '🔔' : '🔕') + '</button><span class="jpk">' + LB('कुल जाप', 'Kul jaap') + ' <b>' + jpNum(n) + '</b></span>' +
+      '<button class="jpbtn" data-jpundo="' + b.k + '">−१</button><button class="jpbtn" data-jpreset="' + b.k + '">' + LB('रीसेट', 'Reset') + '</button></div></div>' +
+      '<div class="jpdock"><div class="jpcn"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i></div>' +
+      '<div class="jpcb">' + LB('वर्तमान मोती', 'CURRENT BEAD') + ' · <span class="jpbn">' + jpNum(pc.cur) + '</span> ' + LB('/', 'of') + ' ' + jpNum(JN) + '</div>' +
+      '<button class="jpmal' + (pc.full ? ' ok' : '') + '" data-jptg="1"><span class="jpr">' + jpMalaTxt(pc) + '</span></button></div></div>';
+  }
+  function jpMalaTxt(pc) { return LB('माला', 'MALA') + ' ' + jpNum(pc.mala) + ' / ' + jpNum(S.jt) + (pc.full ? ' ✔' : ''); }
+  function jpUpdate(root, n, instant) {
     var pc = jpParts(n);
-    var g = root.querySelector('.jpb'); if (g) g.style.transform = 'rotate(' + (-n * JSTEP).toFixed(3) + 'deg)';
-    var bs = root.querySelectorAll('.bd'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', i < pc.cur);
+    var g = root.querySelector('.jpb');
+    if (g) {
+      if (instant) { g.style.transition = 'none'; }
+      g.style.transform = 'translateY(' + jpBeadY(pc.cur) + 'px)';
+      if (instant) { void g.getBoundingClientRect(); g.style.transition = ''; }
+    }
+    var bs = root.querySelectorAll('.bg'); for (var i = 0; i < bs.length; i++) { var ix = +bs[i].getAttribute('data-i'); bs[i].classList.toggle('on', ix <= pc.cur && n > 0); bs[i].classList.toggle('cu', ix === pc.cur && n > 0); }
     root.querySelector('.jpn').textContent = jpNum(pc.cur);
-    root.querySelector('.jpr').textContent = LB('माला', 'Mala') + ' ' + jpNum(pc.done) + (n > 0 && pc.cur === JN ? ' ✓' : '');
+    root.querySelector('.jpbn').textContent = jpNum(pc.cur);
+    root.querySelector('.jpr').textContent = jpMalaTxt(pc);
+    root.querySelector('.jpmal').classList.toggle('ok', pc.full);
     root.querySelector('.jpk b').textContent = jpNum(n);
   }
   var jAC = null;
@@ -534,19 +551,22 @@
     } else if (t.hasAttribute('data-jp')) {
       var jk = +t.getAttribute('data-jp'), jkey = jpKey(jk), jn = (S.jp[jkey] || 0) + 1;
       S.jp[jkey] = jn; saveJp();
-      var jr = t.closest('.jpw'); if (jr) jpUpdate(jr, jn);
+      var jr = t.closest('.jpw'); if (jr) jpUpdate(jr, jn, jpParts(jn).cur === 1 && jn > 1);
       jpTick();
-      var full = jpParts(jn).cur === JN;
+      var full = jpParts(jn).full;
       try { if (navigator.vibrate) navigator.vibrate(full ? [70, 50, 70] : 10); } catch (e) {}
       if (full) toast(S.mode === 'rom' ? 'Ek mala poori hui 🙏' : 'एक माला पूर्ण हुई 🙏');
+    } else if (t.hasAttribute('data-jptg')) {
+      S.jt = JTG[(JTG.indexOf(S.jt) + 1) % JTG.length]; saveJp();
+      var tr = t.closest('.jpw'); if (tr) jpUpdate(tr, jpCnt(+tr.getAttribute('data-k')));
     } else if (t.hasAttribute('data-jpundo')) {
       var uk = +t.getAttribute('data-jpundo'), ukey = jpKey(uk), un = S.jp[ukey] || 0;
-      if (un > 0) { S.jp[ukey] = un - 1; saveJp(); var ur = t.closest('.jpw'); if (ur) jpUpdate(ur, un - 1); }
+      if (un > 0) { S.jp[ukey] = un - 1; saveJp(); var ur = t.closest('.jpw'); if (ur) jpUpdate(ur, un - 1, jpParts(un - 1).cur === JN); }
     } else if (t.hasAttribute('data-jpsnd')) {
       S.jsnd = !S.jsnd; saveJp(); t.textContent = S.jsnd ? '🔔' : '🔕';
     } else if (t.hasAttribute('data-jpreset')) {
       var rk = +t.getAttribute('data-jpreset'), rkey = jpKey(rk);
-      if ((S.jp[rkey] || 0) > 0 && window.confirm(S.mode === 'rom' ? 'Is jaap ki ginti 0 karein?' : 'इस जाप की गिनती शून्य करें?')) { S.jp[rkey] = 0; saveJp(); var rr = t.closest('.jpw'); if (rr) jpUpdate(rr, 0); }
+      if ((S.jp[rkey] || 0) > 0 && window.confirm(S.mode === 'rom' ? 'Is jaap ki ginti 0 karein?' : 'इस जाप की गिनती शून्य करें?')) { S.jp[rkey] = 0; saveJp(); var rr = t.closest('.jpw'); if (rr) jpUpdate(rr, 0, true); }
     } else if (t.hasAttribute('data-gomark')) {
       var gm = markPageIdx(S.mod); if (gm >= 0) goTo(gm);
     } else if (t.hasAttribute('data-item')) {
