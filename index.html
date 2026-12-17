@@ -29,20 +29,26 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ixm{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:4px 0 8px;padding:9px 12px;border:1px solid var(--gold);border-radius:12px;background:rgba(217,154,30,.14)}
 .ixm:active{background:rgba(217,154,30,.3)}
 .ixmi{font-size:1.5rem}
-.jpw{position:relative;height:100%;overflow:hidden;border-radius:16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#7a2e12 0,#3d1206 55%,#1e0803 100%);color:#ffe9b0;isolation:isolate}
+.jpw{--b0:#e0793a;--b1:#b04a1c;--b2:#4a1a08;position:relative;height:100%;overflow:hidden;border-radius:16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#7a2e12 0,#3d1206 55%,#1e0803 100%);color:#ffe9b0;isolation:isolate}
 .jpd{position:absolute;inset:0}
-.jpt{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.jpt{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none}
 .jpmd{position:absolute;left:50%;top:50%;width:150%;max-width:620px;transform:translate(-50%,-50%);fill:none;stroke:rgba(255,190,100,.2);stroke-width:1;pointer-events:none}
 .jpg{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,110,.5) 0,rgba(255,170,60,.22) 45%,rgba(255,170,60,0) 70%);box-shadow:0 0 0 1.5px rgba(255,200,120,.35),0 0 40px rgba(255,170,60,.35);pointer-events:none;animation:jpgl 3.2s ease-in-out infinite}
 @keyframes jpgl{50%{opacity:.7;transform:scale(1.05)}}
 .jps{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .jpl{stroke:#c9a46a;stroke-width:2.4}
 .jpb{transition:transform .32s cubic-bezier(.3,.9,.3,1)}
-.bd{fill:url(#jpRdk);stroke:rgba(0,0,0,.4);stroke-width:.8;transition:fill .25s}
+.bd{fill:url(#jpRdk);stroke:rgba(0,0,0,.35);stroke-width:.6}
+.tx{fill:url(#jpTx);mix-blend-mode:multiply;opacity:.85;pointer-events:none}
+.shn{fill:url(#jpShn);pointer-events:none}
+.gh{fill:none;stroke:rgba(255,215,160,.45);stroke-width:.9;stroke-linecap:round}
+.knot{fill:#c8261c}
+.tas2{fill:none;stroke:#e0481a;stroke-width:3;stroke-linecap:round}
+.tcap{fill:#c9a46a}
+.jpw[data-m=chan] .tas2{stroke:#f08a1c}
 .bg.on .bd{fill:url(#jpRdk)}
-.bg.cu .bd{fill:url(#jpGld);filter:drop-shadow(0 0 7px rgba(255,200,90,.9))}
-.bd.sm{fill:url(#jpGld);stroke:#8a1f1a;stroke-width:1.6}
-.gv{fill:none;stroke:rgba(0,0,0,.4);stroke-width:1.1;stroke-linecap:round}
+.bg.cu{filter:brightness(1.18) drop-shadow(0 0 9px rgba(255,200,90,.95))}
+.gv{fill:none;stroke:rgba(40,12,2,.7);stroke-width:1.3;stroke-linecap:round}
 .tas{fill:none;stroke:#e7b24a;stroke-width:4;stroke-linecap:round}
 .jpcard{position:absolute;left:10px;right:10px;top:10px;padding:6px 10px 8px;border-radius:16px;background:rgba(60,22,10,.62);border:1px solid rgba(255,210,140,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .jpm{font-size:calc(1.45rem*var(--fs));font-weight:700;color:#ffd993;line-height:1.7;padding:4px 4px 2px;overflow:visible;text-shadow:0 0 14px rgba(255,170,60,.45)}
@@ -58,6 +64,28 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .jpmal{pointer-events:auto;margin-top:8px;padding:5px 16px;border-radius:16px;border:1px solid rgba(255,210,140,.4);background:rgba(255,190,90,.12);color:#ffe9b0;font-size:.85rem}
 .jpmal.ok{background:rgba(255,190,70,.35);border-color:#ffd36b;color:#fff}
 .jpr{text-decoration:none;font-weight:700}
+.jpw[data-m=tul]{--b0:#c9ae78;--b1:#8a6a38;--b2:#3d2a12}
+.jpw[data-m=chan]{--b0:#f3d68f;--b1:#d2a24e;--b2:#8a5a22}
+.jpw[data-m=sph]{--b0:#ffffff;--b1:#cfe4f0;--b2:#7fa6bd}
+.jpw[data-m=kam]{--b0:#8b8a92;--b1:#55545c;--b2:#24232a}
+.gd{fill:rgba(0,0,0,.45)}.gl{fill:rgba(255,255,255,.8)}
+.jplk{display:block;margin:0 auto 4px;padding:2px 12px;border-radius:12px;font-size:.82rem;color:#ffd993;background:rgba(255,190,90,.1);border:1px solid rgba(255,210,140,.25)}
+.jpkk{margin-top:6px;font-size:.78rem;color:#e8c88f;opacity:.9}.jpkk b{color:#ffd36b}
+.jpbs{justify-content:center;flex-wrap:wrap}
+.jpset{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;overflow:auto;background:rgba(25,6,2,.93);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.jpset.open{display:flex}
+.jps1{font-size:.85rem;color:#ffd993;margin-top:6px}
+.jpch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.jpc2{padding:6px 12px;border-radius:16px;border:1px solid rgba(255,210,140,.35);color:#ffe9b0;background:rgba(255,190,90,.08);font-size:.88rem}
+.jpc2.sq{min-width:38px;padding:6px 0}
+.jpc2.on{background:#d99a1e;color:#2a0f05;border-color:#ffd36b;font-weight:700}
+.jpcal{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:280px}
+.jpday{cursor:pointer;width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:.72rem;color:#c9a46a;border:1px solid rgba(255,210,140,.2)}
+.jpday.on{background:#d99a1e;color:#2a0f05;font-weight:700}
+.jpday.td{outline:1.5px solid #ffd36b}
+.jps1.sm{font-size:.74rem;opacity:.85;margin-top:2px}.jpdi{font-size:.78rem;color:#e8c88f;min-height:1.2em}
+.jpgo{margin-top:12px;padding:10px 26px;border-radius:22px;background:linear-gradient(#f0b73a,#c2830f);color:#2a0f05;font-weight:700;font-size:1rem}
+
 .instb{display:block;margin:22px auto 0;padding:11px 18px;border:1px solid var(--gold);border-radius:24px;background:rgba(217,154,30,.15);font-size:1rem;color:#f6c453}
 .instb:active{background:rgba(217,154,30,.35)}
 .instn{max-width:300px;margin:12px auto 0;font-size:.86rem;line-height:1.5;color:var(--muted);text-align:center}
@@ -950,13 +978,13 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
 <script>
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true, jt: 1};
+  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true, jt: 1, jm: 'rud', jk: 5, ja: 2, jd: {}, jauto: null};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
   /* ---------- storage ---------- */
-  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; } catch (e) {}
-  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt})); } catch (e) {} }
+  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; if (jj.m) S.jm = jj.m; if (jj.k > 0) S.jk = jj.k; if (jj.a > 0) S.ja = jj.a; if (jj.d && typeof jj.d === 'object') S.jd = jj.d; } catch (e) {}
+  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt, m: S.jm, k: S.jk, a: S.ja, d: S.jd})); } catch (e) {} }
   try {
     var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
@@ -1032,34 +1060,104 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
   function jpParts(n) { var done = Math.floor(n / JN), r = n - done * JN, full = n > 0 && r === 0; return {cur: full ? JN : r, done: done, full: full, mala: full ? done : done + 1}; }
   function LB(dv, rm) { return S.mode === 'rom' ? rm : dv; }
   function jpNum(n) { return S.mode === 'rom' ? String(n) : dn(n); }
+  var JMAT = {
+    rud: ['रुद्राक्ष', 'Rudraksh'], tul: ['तुलसी', 'Tulsi'], chan: ['चन्दन', 'Chandan'], sph: ['स्फटिक', 'Sphatik'], kam: ['कमलगट्टा', 'Kamal gatta']
+  };
+
+  var jpTexC = {};
+  function jpTex(m) {
+    if (jpTexC[m] !== undefined) return jpTexC[m];
+    var url = '';
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 96; var x = c.getContext('2d'), i, r;
+      var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 96, 96);
+      if (m === 'rud') {
+        for (i = 0; i < 520; i++) { var px = rnd() * 96, py = rnd() * 96, rr = 1.5 + rnd() * 4.5; r = x.createRadialGradient(px, py, 0, px, py, rr); r.addColorStop(0, 'rgba(40,10,0,' + (0.35 + rnd() * 0.4) + ')'); r.addColorStop(1, 'rgba(40,10,0,0)'); x.fillStyle = r; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
+        for (i = 0; i < 260; i++) { var qx = rnd() * 96, qy = rnd() * 96, q2 = 1 + rnd() * 3; r = x.createRadialGradient(qx, qy, 0, qx, qy, q2); r.addColorStop(0, 'rgba(255,200,140,.5)'); r.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = r; x.fillRect(qx - q2, qy - q2, q2 * 2, q2 * 2); }
+      } else if (m === 'chan' || m === 'tul') {
+        for (i = 0; i < 70; i++) { var gy = rnd() * 96; x.strokeStyle = 'rgba(90,50,10,' + (0.06 + rnd() * 0.16) + ')'; x.lineWidth = 0.6 + rnd() * 1.4; x.beginPath(); x.moveTo(0, gy); x.bezierCurveTo(30, gy + (rnd() - 0.5) * 6, 60, gy + (rnd() - 0.5) * 6, 96, gy + (rnd() - 0.5) * 4); x.stroke(); }
+      } else if (m === 'kam') {
+        for (i = 0; i < 180; i++) { var kx = rnd() * 96, ky = rnd() * 96, kr = 2 + rnd() * 6; r = x.createRadialGradient(kx, ky, 0, kx, ky, kr); var d = rnd() < 0.5; r.addColorStop(0, d ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(kx - kr, ky - kr, kr * 2, kr * 2); }
+      } else { x.clearRect(0, 0, 96, 96); }
+      url = c.toDataURL('image/png');
+    } catch (e) { url = ''; }
+    jpTexC[m] = url; return url;
+  }
+  function jpToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function jpDayKey(off) { var d = new Date(); d.setDate(d.getDate() - off); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function jpStreak() { var off = (S.jd[jpDayKey(0)] > 0) ? 0 : 1, c = 0; while (S.jd[jpDayKey(off + c)] > 0 && c < 4000) c++; return c; }
+  function jpLook() {
+    if (S.jm === 'rud') return jpNum(S.jk) + ' ' + LB('मुखी रुद्राक्ष', 'mukhi Rudraksh');
+    return JMAT[S.jm][S.mode === 'rom' ? 1 : 0];
+  }
+  function jpGroove(y) {
+    var s = '', r = 25, m = S.jm;
+    if (m === 'rud') {
+      var N = S.jk;
+      for (var j = 0; j < N; j++) {
+        var f = N === 1 ? 0 : (j / (N - 1) - 0.5) * 2, dx = f * r * 0.8, w = (j % 2 ? 1 : -1) * 0.8;
+        var d = 'M' + (150 + dx * 0.45).toFixed(1) + ' ' + (y - r * 0.9).toFixed(1) + 'Q' + (150 + dx * 1.4 + w).toFixed(1) + ' ' + y + ' ' + (150 + dx * 0.45).toFixed(1) + ' ' + (y + r * 0.9).toFixed(1);
+        s += '<path d="' + d + '" class="gv"/><path d="' + d + '" class="gh" transform="translate(1.1 .3)"/>';
+      }
+      s += '<ellipse cx="150" cy="' + (y - r + 2) + '" rx="2.6" ry="1.6" class="gd"/>';
+    } else if (m === 'sph') {
+      s += '<ellipse cx="141" cy="' + (y - 10) + '" rx="8" ry="4" class="gl" transform="rotate(-32 141 ' + (y - 10) + ')"/>';
+    }
+    return s;
+  }
   function jpBeadsSvg(pc, n) {
-    var s = '';
+    var s = '', kam = S.jm === 'kam', rx = kam ? 21 : 25, ry = kam ? 27 : 25;
+    var tas = '<g class="tsl"><path d="M150 {Y}c-4 14 -9 22 -12 40M150 {Y}c-2 16 -3 26 -3 42M150 {Y}c0 16 2 26 4 42M150 {Y}c4 14 9 22 13 38M150 {Y}c-6 12 -13 18 -18 32M150 {Y}c7 12 15 18 20 30" class="tas2"/><rect x="144" y="{Y2}" width="12" height="8" rx="3" class="tcap"/></g>';
     for (var i = 0; i <= JN + 1; i++) {
       var y = i * JGAP, mer = (i === 0 || i === JN + 1);
-      if (mer) s += '<g class="mr" data-i="' + i + '"><circle cx="150" cy="' + y + '" r="30" class="bd sm"/><path d="M150 ' + (y + 28) + 'v26" class="tas"/><circle cx="150" cy="' + (y + 58) + '" r="4" class="bd sm"/></g>';
-      else s += '<g class="bg' + (n > 0 && i <= pc.cur ? ' on' : '') + (n > 0 && i === pc.cur ? ' cu' : '') + '" data-i="' + i + '"><circle cx="150" cy="' + y + '" r="25" class="bd"/>' +
-        '<path d="M135 ' + (y - 9) + 'q6 -7 12 0M153 ' + (y + 7) + 'q7 5 12 -2M138 ' + (y + 12) + 'q4 3 9 0M150 ' + (y - 18) + 'v6" class="gv"/></g>';
+      if (mer) s += '<g class="mr" data-i="' + i + '">' + tas.replace(/\{Y\}/g, y + 28).replace('{Y2}', y + 24) + '<circle cx="150" cy="' + y + '" r="30" class="bd"/><circle cx="150" cy="' + y + '" r="30" class="tx"/><circle cx="150" cy="' + y + '" r="30" class="shn"/></g>';
+      else s += '<g class="bg' + (n > 0 && i <= pc.cur ? ' on' : '') + (n > 0 && i === pc.cur ? ' cu' : '') + '" data-i="' + i + '">' +
+        (kam ? '<circle cx="150" cy="' + (y + JGAP / 2) + '" r="2.6" class="knot"/>' : '') +
+        '<ellipse cx="150" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" class="bd"/><ellipse cx="150" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" class="tx"/>' + jpGroove(y) + '<ellipse cx="150" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" class="shn"/></g>';
     }
     return s;
   }
   function jpBeadY(cur) { return 210 - cur * JGAP; }
+  function jpSetHTML(n) {
+    var h = '<div class="jps1">' + LB('माला चुनें', 'Mala chunein') + '</div><div class="jpch">';
+    for (var m in JMAT) h += '<button class="jpc2' + (S.jm === m ? ' on' : '') + '" data-jpm="' + m + '">' + JMAT[m][S.mode === 'rom' ? 1 : 0] + '</button>';
+    h += '</div>';
+    if (S.jm === 'rud') {
+      h += '<div class="jps1">' + LB('कितने मुखी रुद्राक्ष', 'Kitne mukhi Rudraksh') + '</div><div class="jpch">';
+      for (var k = 1; k <= 14; k++) h += '<button class="jpc2 sq' + (S.jk === k ? ' on' : '') + '" data-jpk="' + k + '">' + jpNum(k) + '</button>';
+      h += '</div>';
+    }
+    h += '<div class="jps1">' + LB('ऑटो जाप की गति (सेकंड/मोती)', 'Auto jaap speed (sec/moti)') + '</div><div class="jpch">';
+    [1, 2, 3, 5, 10].forEach(function (v) { h += '<button class="jpc2 sq' + (S.ja === v ? ' on' : '') + '" data-jpa="' + v + '">' + jpNum(v) + '</button>'; });
+    h += '</div><div class="jps1">🔥 ' + jpNum(jpStreak()) + ' ' + LB('दिन लगातार जाप', 'din lagatar jaap') + ' · ' + LB('आज', 'Aaj') + ' ' + jpNum(S.jd[jpDayKey(0)] || 0) + '</div><div class="jps1 sm">' + LB('पिछले १४ दिन (किसी तारीख पर टैप करें)', 'Pichhle 14 din (tarikh par tap karein)') + '</div><div class="jpcal">';
+    for (var d = 13; d >= 0; d--) { var key = jpDayKey(d), c = S.jd[key] || 0, dd = +key.slice(8); h += '<button class="jpday' + (c > 0 ? ' on' : '') + (d === 0 ? ' td' : '') + '" data-jpday="' + key + '">' + jpNum(dd) + '</button>'; }
+    h += '</div><div class="jpdi">' + LB('सुनहरा = उस दिन जाप हुआ', 'Sunehra = us din jaap hua') + '</div><button class="jpgo" data-jpgo="1">' + (n > 0 ? LB('ठीक है', 'Theek hai') : LB('जाप शुरू करें', 'Jaap shuru karein')) + ' 🙏</button>';
+    return h;
+  }
   function jpHTML(b) {
     var n = jpCnt(b.k), pc = jpParts(n);
     var mand = '<svg class="jpmd" viewBox="0 0 300 300" aria-hidden="true">';
     for (var p = 0; p < 12; p++) mand += '<path d="M150 150C130 110 130 60 150 18C170 60 170 110 150 150Z" transform="rotate(' + (p * 30) + ' 150 150)"/>';
     mand += '<circle cx="150" cy="150" r="146"/><circle cx="150" cy="150" r="108"/><circle cx="150" cy="150" r="70"/></svg>';
     var svg = '<svg class="jps" viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
-      '<radialGradient id="jpRdk" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c98a52"/><stop offset=".55" stop-color="#7a3d1c"/><stop offset="1" stop-color="#2e1407"/></radialGradient>' +
-      '<radialGradient id="jpGld" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d89a22"/><stop offset="1" stop-color="#7a4a00"/></radialGradient></defs>' +
+      '<radialGradient id="jpRdk" cx=".35" cy=".3" r=".85"><stop offset="0" style="stop-color:var(--b0)"/><stop offset=".55" style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></radialGradient>' +
+      '<radialGradient id="jpGld" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d89a22"/><stop offset="1" stop-color="#7a4a00"/></radialGradient>' +
+      '<radialGradient id="jpShn" cx=".32" cy=".26" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>' +
+      (jpTex(S.jm) ? '<pattern id="jpTx" width="48" height="48" patternUnits="userSpaceOnUse"><image href="' + jpTex(S.jm) + '" width="48" height="48"/></pattern>' : '<pattern id="jpTx" width="4" height="4" patternUnits="userSpaceOnUse"/>') + '</defs>' +
       '<line x1="150" y1="-3000" x2="150" y2="3000" class="jpl"/>' +
       '<g class="jpb" style="transform:translateY(' + jpBeadY(pc.cur) + 'px)">' + jpBeadsSvg(pc, n) + '</g></svg>';
-    return '<div class="jpw" data-k="' + b.k + '"><div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + mand + '<span class="jpg"></span>' + svg + '</button></div>' +
+    return '<div class="jpw" data-k="' + b.k + '" data-m="' + S.jm + '"><div class="jpd"><button class="jpt" data-jp="' + b.k + '" aria-label="Jaap">' + mand + '<span class="jpg"></span>' + svg + '</button></div>' +
       '<div class="jpcard"><div class="jpm' + (b.x.length > 22 ? ' lg' : '') + '">' + esc(b.x) + '</div>' +
-      '<div class="jpbs"><button class="jpbtn" data-jpsnd="1" aria-label="Sound">' + (S.jsnd ? '🔔' : '🔕') + '</button><span class="jpk">' + LB('कुल जाप', 'Kul jaap') + ' <b>' + jpNum(n) + '</b></span>' +
+      '<button class="jplk" data-jpset="1">⚙ <span class="jplt">' + jpLook() + '</span></button>' +
+      '<div class="jpbs"><button class="jpbtn" data-jpsnd="1" aria-label="Sound">' + (S.jsnd ? '🔔' : '🔕') + '</button>' +
+      '<button class="jpbtn jpau" data-jpauto="1">' + (S.jauto ? '⏸ ' : '▶ ') + LB('ऑटो', 'Auto') + '</button>' +
       '<button class="jpbtn" data-jpundo="' + b.k + '">−१</button><button class="jpbtn" data-jpreset="' + b.k + '">' + LB('रीसेट', 'Reset') + '</button></div></div>' +
       '<div class="jpdock"><div class="jpcn"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i></div>' +
       '<div class="jpcb">' + LB('वर्तमान मोती', 'CURRENT BEAD') + ' · <span class="jpbn">' + jpNum(pc.cur) + '</span> ' + LB('/', 'of') + ' ' + jpNum(JN) + '</div>' +
-      '<button class="jpmal' + (pc.full ? ' ok' : '') + '" data-jptg="1"><span class="jpr">' + jpMalaTxt(pc) + '</span></button></div></div>';
+      '<button class="jpmal' + (pc.full ? ' ok' : '') + '" data-jptg="1"><span class="jpr">' + jpMalaTxt(pc) + '</span></button>' +
+      '<div class="jpkk">' + LB('कुल जाप', 'Kul jaap') + ' <b>' + jpNum(n) + '</b> · ' + LB('आज', 'Aaj') + ' <b class="jpto">' + jpNum(S.jd[jpDayKey(0)] || 0) + '</b> · 🔥 <b class="jpst">' + jpNum(jpStreak()) + '</b></div></div>' +
+      '<div class="jpset' + (n === 0 ? ' open' : '') + '">' + jpSetHTML(n) + '</div></div>';
   }
   function jpMalaTxt(pc) { return LB('माला', 'MALA') + ' ' + jpNum(pc.mala) + ' / ' + jpNum(S.jt) + (pc.full ? ' ✔' : ''); }
   function jpUpdate(root, n, instant) {
@@ -1075,7 +1173,34 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
     root.querySelector('.jpbn').textContent = jpNum(pc.cur);
     root.querySelector('.jpr').textContent = jpMalaTxt(pc);
     root.querySelector('.jpmal').classList.toggle('ok', pc.full);
-    root.querySelector('.jpk b').textContent = jpNum(n);
+    root.querySelector('.jpkk').innerHTML = LB('कुल जाप', 'Kul jaap') + ' <b>' + jpNum(n) + '</b> · ' + LB('आज', 'Aaj') + ' <b class="jpto">' + jpNum(S.jd[jpDayKey(0)] || 0) + '</b> · 🔥 <b class="jpst">' + jpNum(jpStreak()) + '</b>';
+  }
+  function jpRelook(root) {
+    var k = +root.getAttribute('data-k'), n = jpCnt(k), pc = jpParts(n);
+    root.setAttribute('data-m', S.jm);
+    root.querySelector('.jpb').innerHTML = jpBeadsSvg(pc, n);
+    var pt = root.querySelector('#jpTx'); if (pt) { var u = jpTex(S.jm); pt.innerHTML = u ? '<image href="' + u + '" width="48" height="48"/>' : ''; }
+    root.querySelector('.jplt').textContent = jpLook();
+    root.querySelector('.jpset').innerHTML = jpSetHTML(n);
+  }
+  function jpAdd(root, k) {
+    var key = jpKey(k), n = (S.jp[key] || 0) + 1;
+    S.jp[key] = n; var dk = jpDayKey(0); S.jd[dk] = (S.jd[dk] || 0) + 1; saveJp();
+    jpUpdate(root, n, jpParts(n).cur === 1 && n > 1);
+    jpTick();
+    var full = jpParts(n).full;
+    try { if (navigator.vibrate) navigator.vibrate(full ? [70, 50, 70] : 10); } catch (e) {}
+    if (full) toast(S.mode === 'rom' ? 'Ek mala poori hui 🙏' : 'एक माला पूर्ण हुई 🙏');
+  }
+  function jpAutoStop() { if (S.jauto) { clearInterval(S.jauto); S.jauto = null; } var bt = document.querySelector('.jpau'); if (bt) bt.textContent = '▶ ' + LB('ऑटो', 'Auto'); }
+  function jpAutoStart(root) {
+    jpAutoStop();
+    S.jauto = setInterval(function () {
+      var r = document.querySelector('.jpw');
+      if (!r || document.hidden) { if (!r) jpAutoStop(); return; }
+      jpAdd(r, +r.getAttribute('data-k'));
+    }, S.ja * 1000);
+    var bt = root.querySelector('.jpau'); if (bt) bt.textContent = '⏸ ' + LB('ऑटो', 'Auto');
   }
   var jAC = null;
   function jpTick() {
@@ -1138,7 +1263,7 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
     }
     var fv = (p && p.kind === 'item') ? '<button class="fv' + (isFav(p.item) ? ' on' : '') + '" data-fav="' + p.item + '" aria-label="Favourite">' + (isFav(p.item) ? '♥' : '♡') + '</button>' : '';
     var bm = '';
-    if (p && p.kind === 'item') { var bon = markPageIdx(markMod(p.item)) === i; bm = '<button class="fv bm' + (bon ? ' on' : '') + '" data-mark="' + i + '" aria-label="Bookmark">' + (bon ? '🔖' : '🏷') + '</button>'; }
+    if (p && p.kind === 'item' && !B().items[p.item].jp) { var bon = markPageIdx(markMod(p.item)) === i; bm = '<button class="fv bm' + (bon ? ' on' : '') + '" data-mark="' + i + '" aria-label="Bookmark">' + (bon ? '🔖' : '🏷') + '</button>'; }
     el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + bm + fv + toggleHTML() + '</div>' +
       '<div class="p-body' + (p && p.kind === 'cover' ? ' is-cover' : '') + '">' + body + '</div>' +
       '<div class="p-foot">' + (p && i > 0 ? '— ' + i + ' —' : '&nbsp;') + '</div>';
@@ -1196,7 +1321,7 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
     mb = measureLeaf.querySelector('.p-body');
     var b = B(), pages = [{kind: 'cover'}], m = modOf(S.mod), L = itemsOf(S.mod, S.lang);
     var ib = [{t: 'ixh', x: D(modName(m))}];
-    var mkk = (S.mod !== 'fav' && S.mod !== 'recent') ? S.marks[S.lang][S.mod] : null;
+    var mkk = (S.mod !== 'fav' && S.mod !== 'recent' && m.cat !== 'jaap') ? S.marks[S.lang][S.mod] : null;
     function ent(k) { var it = b.items[k]; return {t: 'ixe', k: k, x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it)), mk: !!(mkk && mkk.t === it.title)}; }
     if (mkk && titleIdx(S.lang)[mkk.t] != null && L.length) { var mit = b.items[titleIdx(S.lang)[mkk.t]]; ib.push({t: 'ixm', x: D('बुकमार्क पर जाएँ'), sub: D(mit.title, tlOf(mit))}); }
     if (!L.length) {
@@ -1457,7 +1582,7 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
       if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         var dir = dx < 0 ? 1 : -1, t = S.idx + dir;
         if (t < 0 || t >= S.pages.length) return;
-        gs.drag = setup(dir); gs.drag.prog = 0;
+        gs.drag = setup(dir); gs.drag.prog = 0; S.lastDrag = Date.now();
         try { stage.setPointerCapture(gs.id); } catch (er) {}
         S.busy = true;
       } else return;
@@ -1470,7 +1595,7 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
   });
   function endDrag(e, cancel) {
     if (!gs) return;
-    var g = gs.drag, dt = Math.max(1, e.timeStamp - gs.t), dx = e.clientX - gs.x;
+    var g = gs.drag, dt = Math.max(1, e.timeStamp - gs.t), dx = e.clientX - gs.x; if (g) S.lastDrag = Date.now();
     var tgt = gs.tgt;
     gs = null;
     if (g) {
@@ -1499,19 +1624,27 @@ var have={};hi.items.forEach(function(i){have[i.title]=1});add.forEach(function(
     } else if (t.hasAttribute('data-install')) {
       doInstall();
     } else if (t.hasAttribute('data-jp')) {
-      var jk = +t.getAttribute('data-jp'), jkey = jpKey(jk), jn = (S.jp[jkey] || 0) + 1;
-      S.jp[jkey] = jn; saveJp();
-      var jr = t.closest('.jpw'); if (jr) jpUpdate(jr, jn, jpParts(jn).cur === 1 && jn > 1);
-      jpTick();
-      var full = jpParts(jn).full;
-      try { if (navigator.vibrate) navigator.vibrate(full ? [70, 50, 70] : 10); } catch (e) {}
-      if (full) toast(S.mode === 'rom' ? 'Ek mala poori hui 🙏' : 'एक माला पूर्ण हुई 🙏');
+      var jr = t.closest('.jpw'); if (jr && !(S.lastDrag && Date.now() - S.lastDrag < 500) && !(gs && gs.drag)) jpAdd(jr, +t.getAttribute('data-jp'));
+    } else if (t.hasAttribute('data-jpset')) {
+      var sr = t.closest('.jpw'); if (sr) sr.querySelector('.jpset').classList.add('open');
+    } else if (t.hasAttribute('data-jpday')) {
+      var dk3 = t.getAttribute('data-jpday'), di = t.closest('.jpset').querySelector('.jpdi'); di.textContent = jpNum(+dk3.slice(8)) + '/' + jpNum(+dk3.slice(5, 7)) + ' : ' + jpNum(S.jd[dk3] || 0) + ' ' + LB('जाप', 'jaap');
+    } else if (t.hasAttribute('data-jpgo')) {
+      var gr = t.closest('.jpw'); if (gr) gr.querySelector('.jpset').classList.remove('open');
+    } else if (t.hasAttribute('data-jpm')) {
+      S.jm = t.getAttribute('data-jpm'); saveJp(); jpRelook(t.closest('.jpw'));
+    } else if (t.hasAttribute('data-jpk')) {
+      S.jk = +t.getAttribute('data-jpk'); saveJp(); jpRelook(t.closest('.jpw'));
+    } else if (t.hasAttribute('data-jpa')) {
+      S.ja = +t.getAttribute('data-jpa'); saveJp(); var ar = t.closest('.jpw'); jpRelook(ar); if (S.jauto) jpAutoStart(ar);
+    } else if (t.hasAttribute('data-jpauto')) {
+      var ur2 = t.closest('.jpw'); if (S.jauto) jpAutoStop(); else if (ur2) jpAutoStart(ur2);
     } else if (t.hasAttribute('data-jptg')) {
       S.jt = JTG[(JTG.indexOf(S.jt) + 1) % JTG.length]; saveJp();
       var tr = t.closest('.jpw'); if (tr) jpUpdate(tr, jpCnt(+tr.getAttribute('data-k')));
     } else if (t.hasAttribute('data-jpundo')) {
       var uk = +t.getAttribute('data-jpundo'), ukey = jpKey(uk), un = S.jp[ukey] || 0;
-      if (un > 0) { S.jp[ukey] = un - 1; saveJp(); var ur = t.closest('.jpw'); if (ur) jpUpdate(ur, un - 1, jpParts(un - 1).cur === JN); }
+      if (un > 0) { S.jp[ukey] = un - 1; var dk2 = jpDayKey(0); if (S.jd[dk2] > 0) S.jd[dk2]--; saveJp(); var ur = t.closest('.jpw'); if (ur) jpUpdate(ur, un - 1, jpParts(un - 1).cur === JN); }
     } else if (t.hasAttribute('data-jpsnd')) {
       S.jsnd = !S.jsnd; saveJp(); t.textContent = S.jsnd ? '🔔' : '🔕';
     } else if (t.hasAttribute('data-jpreset')) {
