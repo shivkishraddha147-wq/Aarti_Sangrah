@@ -698,6 +698,8 @@
       save();
       document.querySelectorAll('.fv[data-fav="' + fk + '"]').forEach(function (bt) { var on = fi < 0; bt.classList.toggle('on', on); bt.textContent = on ? '♥' : '♡'; });
       toast(fi < 0 ? (S.mode === 'rom' ? 'Pasandeeda me joda' : 'पसंदीदा में जोड़ा गया ♥') : (S.mode === 'rom' ? 'Pasandeeda se hataya' : 'पसंदीदा से हटाया गया'));
+    } else if (t.id === 'prev' || t.id === 'next') {
+      if (S.view === 'book') turn(t.id === 'next' ? 1 : -1);
     } else if (t.id === 'btnIdx') {
       if (S.view === 'book') goTo(1);
     } else if (t.id === 'backBtn') {
