@@ -1,12 +1,12 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true, jt: 1, jm: 'rud', jk: 5, ja: 2, jd: {}, jauto: null};
+  var S = {lang: null, mod: null, view: 'home', mode: 'dev', fs: 1, night: false, vol: 0.7, bell: false, idx: 0, pages: [], itemStart: {}, busy: false, favs: {hi: [], mr: []}, marks: {hi: {}, mr: {}}, recent: [], cur: null, jp: {}, jsnd: true, jt: 1, jm: 'rud', jk: 5, ja: 2, jd: {}, jauto: null, jts: 1, jtm: 'pa'};
   var stage = $('#stage'), book = $('#book'), app = $('#app');
   var measureLeaf = null;
 
   /* ---------- storage ---------- */
-  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; if (jj.m) S.jm = jj.m; if (jj.k > 0) S.jk = jj.k; if (jj.a > 0) S.ja = jj.a; if (jj.d && typeof jj.d === 'object') S.jd = jj.d; } catch (e) {}
-  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt, m: S.jm, k: S.jk, a: S.ja, d: S.jd})); } catch (e) {} }
+  try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; if (jj.m) S.jm = jj.m; if (jj.k > 0) S.jk = jj.k; if (jj.a > 0) S.ja = jj.a; if (jj.d && typeof jj.d === 'object') S.jd = jj.d; if (typeof jj.ts === 'number') S.jts = jj.ts; if (jj.tm === 'ma') S.jtm = 'ma'; } catch (e) {}
+  function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt, m: S.jm, k: S.jk, a: S.ja, d: S.jd, ts: S.jts, tm: S.jtm})); } catch (e) {} }
   try {
     var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
@@ -152,6 +152,9 @@
     }
     h += '<div class="jps1">' + LB('ऑटो जाप की गति (सेकंड/मोती)', 'Auto jaap speed (sec/moti)') + '</div><div class="jpch">';
     [1, 2, 3, 5, 10].forEach(function (v) { h += '<button class="jpc2 sq' + (S.ja === v ? ' on' : '') + '" data-jpa="' + v + '">' + jpNum(v) + '</button>'; });
+    h += '</div><div class="jps1">' + LB('तानपुरा का स्वर (सा)', 'Tanpura ka swar (Sa)') + '</div><div class="jpch">';
+    for (var tn = 0; tn < 12; tn++) h += '<button class="jpc2 sq' + (S.jts === tn ? ' on' : '') + '" data-jpts="' + tn + '">' + JNOTE[tn] + '</button>';
+    h += '<button class="jpc2' + (S.jtm === 'pa' ? ' on' : '') + '" data-jptm="pa">' + LB('सा-पा', 'Sa-Pa') + '</button><button class="jpc2' + (S.jtm === 'ma' ? ' on' : '') + '" data-jptm="ma">' + LB('सा-म', 'Sa-Ma') + '</button>';
     h += '</div><div class="jps1">🔥 ' + jpNum(jpStreak()) + ' ' + LB('दिन लगातार जाप', 'din lagatar jaap') + ' · ' + LB('आज', 'Aaj') + ' ' + jpNum(S.jd[jpDayKey(0)] || 0) + '</div><div class="jps1 sm">' + LB('पिछले १४ दिन (किसी तारीख पर टैप करें)', 'Pichhle 14 din (tarikh par tap karein)') + '</div><div class="jpcal">';
     for (var d = 13; d >= 0; d--) { var key = jpDayKey(d), c = S.jd[key] || 0, dd = +key.slice(8); h += '<button class="jpday' + (c > 0 ? ' on' : '') + (d === 0 ? ' td' : '') + '" data-jpday="' + key + '">' + jpNum(dd) + '</button>'; }
     h += '</div><div class="jpdi">' + LB('सुनहरा = उस दिन जाप हुआ', 'Sunehra = us din jaap hua') + '</div><button class="jpgo" data-jpgo="1">' + (n > 0 ? LB('ठीक है', 'Theek hai') : LB('जाप शुरू करें', 'Jaap shuru karein')) + ' 🙏</button>';
@@ -173,7 +176,7 @@
       '<div class="jpcard"><div class="jpm' + (b.x.length > 22 ? ' lg' : '') + '">' + esc(b.x) + '</div>' +
       '<button class="jplk" data-jpset="1">⚙ <span class="jplt">' + jpLook() + '</span></button>' +
       '<div class="jpbs"><button class="jpbtn" data-jpsnd="1" aria-label="Sound">' + (S.jsnd ? '🔔' : '🔕') + '</button>' +
-      '<button class="jpbtn jpau" data-jpauto="1">' + (S.jauto ? '⏸ ' : '▶ ') + LB('ऑटो', 'Auto') + '</button>' +
+      '<button class="jpbtn jptan' + (TAN.on ? ' on' : '') + '" data-jptan="1">' + (TAN.on ? '⏸ ' : '🎵 ') + LB('तानपुरा', 'Tanpura') + '</button>' + '<button class="jpbtn jpau" data-jpauto="1">' + (S.jauto ? '⏸ ' : '▶ ') + LB('ऑटो', 'Auto') + '</button>' +
       '<button class="jpbtn" data-jpundo="' + b.k + '">−१</button><button class="jpbtn" data-jpreset="' + b.k + '">' + LB('रीसेट', 'Reset') + '</button></div></div>' +
       '<div class="jpdock"><div class="jpcn"><b class="jpn">' + jpNum(pc.cur) + '</b><i class="jpo">/ ' + jpNum(JN) + '</i></div>' +
       '<div class="jpcb">' + LB('वर्तमान मोती', 'CURRENT BEAD') + ' · <span class="jpbn">' + jpNum(pc.cur) + '</span> ' + LB('/', 'of') + ' ' + jpNum(JN) + '</div>' +
@@ -225,6 +228,84 @@
     var bt = root.querySelector('.jpau'); if (bt) bt.textContent = '⏸ ' + LB('ऑटो', 'Auto');
   }
   var jAC = null;
+
+
+  /* TTS-BEGIN: phone ki awaaz se padhna. Poora hatane ke liye TTS_ON = false kar do (ya TTS-BEGIN..TTS-END block aur data-tts hata do). */
+  var TTS_ON = true, TTS = {on: false, q: [], gen: 0};
+  function ttsLines(p) {
+    var out = [];
+    ((p && p.blocks) || []).forEach(function (b) {
+      if (b.t !== 'h' && b.t !== 'v' && b.t !== 'r' && b.t !== 'p' && b.t !== 'n' && b.t !== 'title') return;
+      var x = (b.t === 'title' ? b.x : b.x) || '';
+      x = x.replace(/॥\s*[\d०-९][\d०-९\s\-–]*॥/g, '॥').replace(/\([क-ह]\)/g, '').replace(/[॥|]/g, '।');
+      (b.t === 'p' ? x.split(/(?<=[।\.\?!])\s+/) : x.split('\n')).forEach(function (l) { l = l.replace(/\s+/g, ' ').trim(); if (l && /[ऀ-ॿA-Za-z]/.test(l)) out.push(l); });
+    });
+    return out;
+  }
+  function ttsVoice() {
+    var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], want = S.lang === 'mr' ? 'mr' : 'hi';
+    return vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(want) === 0; })[0] || vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf('hi') === 0; })[0] || null;
+  }
+  function ttsBtn() { document.querySelectorAll('.tts').forEach(function (b) { b.textContent = TTS.on ? '⏹' : '🔊'; b.classList.toggle('on', TTS.on); }); }
+  function ttsStop() { TTS.gen++; TTS.on = false; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} ttsBtn(); }
+  function ttsPlay() {
+    if (!window.speechSynthesis) { toast(LB('इस फ़ोन में आवाज़ की सुविधा नहीं है', 'Is phone me awaaz ki suvidha nahi hai')); return; }
+    var lines = ttsLines(S.pages[S.idx]); if (!lines.length) return;
+    var v = ttsVoice();
+    if (!v && !(speechSynthesis.getVoices() || []).length) { /* voices may load late */ }
+    else if (!v) toast(LB('हिन्दी आवाज़ नहीं मिली · फ़ोन Settings › Text-to-speech में हिन्दी आवाज़ जोड़ें', 'Hindi awaaz nahi mili · phone Settings > Text-to-speech me Hindi awaaz jodein'));
+    ttsStop(); var gen = TTS.gen; TTS.on = true; ttsBtn();
+    var i = 0;
+    (function next() {
+      if (gen !== TTS.gen) return;
+      if (i >= lines.length) { TTS.on = false; ttsBtn(); return; }
+      var u = new SpeechSynthesisUtterance(lines[i++]); u.lang = (v && v.lang) || (S.lang === 'mr' ? 'mr-IN' : 'hi-IN'); if (v) u.voice = v; u.rate = 0.82; u.volume = Math.max(0.2, S.vol);
+      u.onend = function () { setTimeout(next, 120); }; u.onerror = function () { if (gen === TTS.gen) { TTS.on = false; ttsBtn(); } };
+      speechSynthesis.speak(u);
+    })();
+  }
+  if (window.speechSynthesis) { try { speechSynthesis.getVoices(); } catch (e) {} }
+  /* TTS-END */
+  /* ---------- Tanpura (WebAudio synth, no audio files) ---------- */
+  var TAN = {on: false, timer: null, next: 0, i: 0, master: null, fx: null};
+  var JNOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  function tanCtx() { jAC = jAC || new (window.AudioContext || window.webkitAudioContext)(); if (jAC.state === 'suspended') jAC.resume(); return jAC; }
+  function tanPluck(f, t) {
+    var c = jAC, N = 16;
+    for (var n = 1; n <= N; n++) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * n * (1 + (n % 2 ? 0.0004 : -0.0003) * n);
+      var amp = (n === 1 ? 0.9 : 1 / Math.pow(n, 0.85)) * (n >= 3 && n <= 9 ? 1.25 : 1);
+      var dec = 5.5 / Math.pow(n, 0.45);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(amp * 0.05, t + 0.012);
+      if (n >= 4) { g.gain.linearRampToValueAtTime(amp * 0.05 * 1.7, t + 0.35 + n * 0.02); g.gain.linearRampToValueAtTime(amp * 0.05 * 0.8, t + 0.7 + n * 0.03); } /* jivari-like swell */
+      g.gain.setTargetAtTime(0.00001, t + 0.9, dec / 3.2);
+      o.connect(g); g.connect(TAN.master); o.start(t); o.stop(t + 7);
+    }
+  }
+  function tanSched() {
+    if (!document.querySelector('.jpw')) { tanStop(); return; }
+    var c = jAC, sa = 130.81 * Math.pow(2, S.jts / 12);
+    var st = [S.jtm === 'ma' ? sa * 0.6667 : sa * 0.75, sa, sa, sa * 0.5];
+    while (TAN.next < c.currentTime + 0.7) { tanPluck(st[TAN.i % 4], TAN.next); TAN.i++; TAN.next += 0.98; }
+  }
+  function tanStart() {
+    try {
+      var c = tanCtx(); if (TAN.on) return;
+      TAN.master = c.createGain(); TAN.master.gain.setValueAtTime(0.0001, c.currentTime); TAN.master.gain.linearRampToValueAtTime(0.5 * (0.4 + S.vol), c.currentTime + 1.2);
+      var d = c.createDelay(0.5), fb = c.createGain(), lp = c.createBiquadFilter(); d.delayTime.value = 0.23; fb.gain.value = 0.32; lp.type = 'lowpass'; lp.frequency.value = 2600;
+      TAN.master.connect(c.destination); TAN.master.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(c.destination);
+      TAN.on = true; TAN.i = 0; TAN.next = c.currentTime + 0.1; tanSched(); TAN.timer = setInterval(tanSched, 250);
+    } catch (e) { TAN.on = false; }
+    tanBtn();
+  }
+  function tanStop() {
+    if (TAN.timer) { clearInterval(TAN.timer); TAN.timer = null; }
+    if (TAN.on && TAN.master && jAC) { try { TAN.master.gain.cancelScheduledValues(jAC.currentTime); TAN.master.gain.setTargetAtTime(0.0001, jAC.currentTime, 0.25); var m = TAN.master; setTimeout(function () { try { m.disconnect(); } catch (e) {} }, 1500); } catch (e) {} }
+    TAN.on = false; tanBtn();
+  }
+  function tanBtn() { document.querySelectorAll('.jptan').forEach(function (b) { b.textContent = (TAN.on ? '⏸ ' : '🎵 ') + LB('तानपुरा', 'Tanpura'); b.classList.toggle('on', TAN.on); }); }
   function jpTick() {
     if (!S.jsnd) return;
     try {
@@ -286,7 +367,8 @@
     var fv = (p && p.kind === 'item') ? '<button class="fv' + (isFav(p.item) ? ' on' : '') + '" data-fav="' + p.item + '" aria-label="Favourite">' + (isFav(p.item) ? '♥' : '♡') + '</button>' : '';
     var bm = '';
     if (p && p.kind === 'item' && !B().items[p.item].jp) { var bon = markPageIdx(markMod(p.item)) === i; bm = '<button class="fv bm' + (bon ? ' on' : '') + '" data-mark="' + i + '" aria-label="Bookmark">' + (bon ? '🔖' : '🏷') + '</button>'; }
-    el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + bm + fv + toggleHTML() + '</div>' +
+    var sp = (TTS_ON && p && p.kind === 'item' && !B().items[p.item].jp) ? '<button class="fv tts' + (TTS.on ? ' on' : '') + '" data-tts="1" aria-label="Listen">' + (TTS.on ? '⏹' : '🔊') + '</button>' : '';
+    el.innerHTML = '<div class="p-head"><span class="p-run">' + esc(runTitle(p)) + '</span>' + sp + bm + fv + toggleHTML() + '</div>' +
       '<div class="p-body' + (p && p.kind === 'cover' ? ' is-cover' : '') + '">' + body + '</div>' +
       '<div class="p-foot">' + (p && i > 0 ? '— ' + i + ' —' : '&nbsp;') + '</div>';
     return el;
@@ -408,6 +490,7 @@
   function updateNav() {
     var N = S.pages.length;
     $('#pg').textContent = S.idx === 0 ? (S.mode === 'rom' ? 'Aavaran' : 'आवरण') : S.idx + ' / ' + (N - 1);
+    if (TTS.on) ttsStop();
     $('#prev').disabled = S.idx <= 0;
     $('#next').disabled = S.idx >= N - 1;
     var p = S.pages[S.idx];
@@ -649,6 +732,13 @@
       var jr = t.closest('.jpw'); if (jr && !(S.lastDrag && Date.now() - S.lastDrag < 500) && !(gs && gs.drag)) jpAdd(jr, +t.getAttribute('data-jp'));
     } else if (t.hasAttribute('data-jpset')) {
       var sr = t.closest('.jpw'); if (sr) sr.querySelector('.jpset').classList.add('open');
+    } else if (t.hasAttribute('data-tts')) {
+      if (TTS.on) ttsStop(); else ttsPlay();
+    } else if (t.hasAttribute('data-jptan')) {
+      if (TAN.on) tanStop(); else tanStart();
+    } else if (t.hasAttribute('data-jpts') || t.hasAttribute('data-jptm')) {
+      if (t.hasAttribute('data-jpts')) S.jts = +t.getAttribute('data-jpts'); else S.jtm = t.getAttribute('data-jptm');
+      saveJp(); jpRelook(t.closest('.jpw'));
     } else if (t.hasAttribute('data-jpday')) {
       var dk3 = t.getAttribute('data-jpday'), di = t.closest('.jpset').querySelector('.jpdi'); di.textContent = jpNum(+dk3.slice(8)) + '/' + jpNum(+dk3.slice(5, 7)) + ' : ' + jpNum(S.jd[dk3] || 0) + ' ' + LB('जाप', 'jaap');
     } else if (t.hasAttribute('data-jpgo')) {
