@@ -9,7 +9,9 @@ var Translit = (function () {
 
   function isCons(ch) { return CONS.hasOwnProperty(ch) || ch === GYA; }
 
+  var OVR = {'कृष्ण': 'krishna', 'कृष्णा': 'krishna', 'राधेकृष्ण': 'radhekrishna', 'सीताराम': 'sitaram', 'स्वामी': 'swami', 'विठ्ठल': 'vitthal'};
   function word(w, lang) {
+    if (lang !== 'sa' && OVR.hasOwnProperty(w)) return OVR[w];
     w = w.replace(/़/g, '').replace(/ज्ञ/g, GYA);
     var units = [], i = 0, n = w.length;
     while (i < n) {
