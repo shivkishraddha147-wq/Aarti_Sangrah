@@ -37,11 +37,14 @@
     {id: 'chalisa', cat: 'chalisa', ic: '📿', hi: 'चालीसा', mr: 'चालीसा', en: 'Chalisa'},
     {id: 'katha', cat: 'katha', ic: '📖', hi: 'कथा', mr: 'कथा', en: 'Katha'},
     {id: 'sapt', cat: 'saptashati', ic: '🔱', hi: 'दुर्गा सप्तशती', mr: 'दुर्गा सप्तशती', en: 'Durga Saptashati'},
+    {id: 'saptvy', cat: 'saptvy', ic: '🔱', hi: 'सप्तशती · अनुवाद', mr: 'सप्तशती · अनुवाद', en: 'Saptashati · Hindi meaning', hide: 1},
     {id: 'prarthana', cat: 'prarthana', ic: '🙏', hi: 'प्रार्थना · स्तोत्र', mr: 'प्रार्थना · स्तोत्र', en: 'Prarthana'},
     {id: 'jaap', cat: 'jaap', ic: '🕉️', hi: 'जाप', mr: 'जप', en: 'Jaap'},
     {id: 'sundar', cat: 'sundar', ic: '🚩', hi: 'सुंदरकांड', mr: 'सुंदरकांड', en: 'Sundarkand'},
     {id: 'manas', cat: 'manas', ic: '🏹', hi: 'रामचरितमानस', mr: 'रामचरितमानस', en: 'Ram Charit Manas'},
     {id: 'gita', cat: 'gita', ic: '☸️', hi: 'भगवद् गीता', mr: 'भगवद्गीता', en: 'Bhagwat Gita'},
+    {id: 'manasvy', cat: 'manasvy', subs: 1, ic: '🏹', hi: 'रामचरितमानस · अर्थ-व्याख्या', mr: 'रामचरितमानस · अर्थ-व्याख्या', en: 'Ram Charit Manas · Meaning & commentary', hide: 1},
+    {id: 'gitavy', cat: 'gitavy', ic: '☸️', hi: 'गीता · अर्थ-व्याख्या', mr: 'गीता · अर्थ-व्याख्या', en: 'Gita · Meaning & commentary', hide: 1},
     {id: 'fav', ic: '♥', hi: 'पसंदीदा', mr: 'आवडते', en: 'Favourites'},
     {id: 'recent', ic: '🕘', hi: 'हाल में पढ़े', mr: 'नुकतेच वाचलेले', en: 'Recent'}
   ];
@@ -52,7 +55,7 @@
     var b = BOOKS[l], m = modOf(id), out = [];
     if (id === 'fav') { var ti = titleIdx(l); S.favs[l].forEach(function (t) { if (ti[t] != null) out.push(ti[t]); }); return out; }
     if (id === 'recent') { var t2 = titleIdx(l); S.recent.forEach(function (r) { if (r.l === l && t2[r.t] != null && out.length < 10) out.push(t2[r.t]); }); return out; }
-    b.items.forEach(function (it, k) { if (it.cat === m.cat) out.push(k); });
+    b.items.forEach(function (it, k) { if (it.cat === m.cat && (!m.subs || !S.sub || it.grp === S.sub)) out.push(k); });
     return out;
   }
   function markMod(k) { return modOf(B().items[k].cat).id; }
@@ -432,7 +435,7 @@
       var msg = S.mod === 'fav' ? 'अभी कोई पसंदीदा नहीं है। किसी भी आरती, चालीसा या कथा के पन्ने पर ♡ दबाएँ।' : S.mod === 'recent' ? 'अभी तक कुछ नहीं पढ़ा गया।' : 'इस खंड की सामग्री जल्द जोड़ी जाएगी।';
       ib.push({t: 'n', x: D(msg)});
     } else if (S.mod === 'fav') {
-      ['aarti', 'chalisa', 'katha', 'saptashati', 'prarthana', 'jaap', 'sundar', 'manas', 'gita'].forEach(function (c) {
+      ['aarti', 'chalisa', 'katha', 'saptashati', 'saptvy', 'prarthana', 'jaap', 'sundar', 'manas', 'manasvy', 'gita', 'gitavy'].forEach(function (c) {
         var ks = L.filter(function (k) { return b.items[k].cat === c; });
         if (!ks.length) return;
         ib.push({t: 'ixc', x: D(modName(modOf(c)))});
@@ -553,7 +556,7 @@
 
 
   /* ---------- views: home (language) / menu (modules) / book ---------- */
-  function tileCount(m) { return itemsOf(m.id, S.lang).length; }
+  function tileCount(m) { if (m.cat) { var c = 0; BOOKS[S.lang].items.forEach(function (it) { if (it.cat === m.cat) c++; }); return c; } return itemsOf(m.id, S.lang).length; }
   function isStandalone() { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } }
   var dip = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dip = e; });
@@ -580,15 +583,24 @@
   }
   function renderMenu() {
     var h = $('#menu'), html = '<div class="mn-h">' + (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') + '</div><div class="grid">';
-    var order = ['fav', 'recent', 'aarti', 'chalisa', 'katha', 'sapt', 'prarthana', 'jaap', 'sundar', 'manas', 'gita'];
+    if (S.subpick) {
+      var gs = [], gc = {};
+      BOOKS[S.lang].items.forEach(function (it) { if (it.cat === modOf(S.mod).cat && it.grp) { if (!gc[it.grp]) { gc[it.grp] = 0; gs.push(it.grp); } gc[it.grp]++; } });
+      html = '<div class="mn-h">' + esc(modName(modOf(S.mod))) + '</div><div class="grid">';
+      gs.forEach(function (g) { html += '<button class="tile" data-sub="' + esc(g) + '"><b>' + esc(D(g)) + '</b><span class="tc">' + dn(gc[g]) + ' भाग</span></button>'; });
+      h.innerHTML = html + '</div>'; return;
+    }
+    var order = ['fav', 'recent', 'aarti', 'chalisa', 'katha', 'sapt', 'saptvy', 'prarthana', 'jaap', 'sundar', 'manas', 'manasvy', 'gita', 'gitavy'];
     order.forEach(function (id) {
       var m = modOf(id), n = tileCount(m), soon = !n && id !== 'fav' && id !== 'recent';
+      if (m.hide && !n) return;
       html += '<button class="tile' + (id === 'fav' || id === 'recent' ? ' half' : '') + (soon ? ' soon' : '') + '" data-mod="' + id + '"><span class="ti">' + m.ic + '</span><b>' + esc(modName(m)) + '</b><i>' + esc(m.en) + '</i><span class="tc">' + (soon ? 'जल्द आ रहा है' : dn(n) + (S.marks[S.lang][id] ? ' · 🔖' : '')) + '</span></button>';
     });
     h.innerHTML = html + '</div>';
   }
   function showView(v, init) {
     S.view = v;
+    if (v !== 'menu') S.subpick = 0;
     app.setAttribute('data-view', v);
     if (v === 'home') renderHome();
     else if (v === 'menu') renderMenu();
@@ -598,14 +610,14 @@
   }
   function openAtMark() {
     var mk = S.marks[S.lang][S.mod], ti = titleIdx(S.lang);
-    if (mk && ti[mk.t] != null && S.mod !== 'fav' && S.mod !== 'recent') {
+    if (mk && ti[mk.t] != null && S.mod !== 'fav' && S.mod !== 'recent' && (!modOf(S.mod).subs || BOOKS[S.lang].items[ti[mk.t]].grp === S.sub)) {
       rebuild({kind: 'item', item: ti[mk.t], bi: mk.bi});
       toast(S.mode === 'rom' ? 'Bookmark par pahunche 🔖' : 'बुकमार्क वाले पन्ने पर 🔖');
     } else rebuild({kind: 'cover'});
   }
   function goBack() {
     if (S.view === 'book') showView('menu');
-    else if (S.view === 'menu') showView('home');
+    else if (S.view === 'menu') { if (S.subpick) { S.subpick = 0; renderMenu(); } else showView('home'); }
   }
   try { history.replaceState({v: 'home'}, ''); window.addEventListener('popstate', function () { if (S.view !== 'home') { var v = S.view; S.view = v; if (v === 'book') showView('menu', true); else showView('home', true); } }); } catch (e) {}
 
@@ -771,7 +783,10 @@
     } else if (t.hasAttribute('data-pick')) {
       S.lang = t.getAttribute('data-pick'); showView('menu');
     } else if (t.hasAttribute('data-mod')) {
-      S.mod = t.getAttribute('data-mod'); S.cur = null; showView('book'); openAtMark();
+      S.mod = t.getAttribute('data-mod'); S.cur = null;
+      if (modOf(S.mod).subs) { S.subpick = 1; S.sub = null; renderMenu(); } else { S.sub = null; showView('book'); openAtMark(); }
+    } else if (t.hasAttribute('data-sub')) {
+      S.sub = t.getAttribute('data-sub'); S.subpick = 0; S.cur = null; showView('book'); openAtMark();
     } else if (t.hasAttribute('data-mark')) {
       var mi = +t.getAttribute('data-mark'), mp = S.pages[mi];
       if (mp && mp.kind === 'item') {
@@ -788,6 +803,8 @@
       save();
       document.querySelectorAll('.fv[data-fav="' + fk + '"]').forEach(function (bt) { var on = fi < 0; bt.classList.toggle('on', on); bt.textContent = on ? '♥' : '♡'; });
       toast(fi < 0 ? (S.mode === 'rom' ? 'Pasandeeda me joda' : 'पसंदीदा में जोड़ा गया ♥') : (S.mode === 'rom' ? 'Pasandeeda se hataya' : 'पसंदीदा से हटाया गया'));
+    } else if (t.id === 'bell') {
+      bellSet(!S.bell);
     } else if (t.id === 'prev' || t.id === 'next') {
       if (S.view === 'book') turn(t.id === 'next' ? 1 : -1);
     } else if (t.id === 'btnIdx') {

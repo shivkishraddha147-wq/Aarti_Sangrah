@@ -9,8 +9,8 @@
     var add = [];
     from.items.forEach(function (it) {
       if (it.cat !== 'gita' || skip.indexOf(it.title) >= 0 || have[norm(it.title)]) return;
-      var c = {cat: it.cat, title: it.title, sub: it.sub, blocks: it.blocks};
-      if (it.sa) c.sa = true; else c.tl = it.tl || tl;
+      var c = {cat: it.cat, title: it.title, sub: it.sub, blocks: it.blocks.filter(function (b) { return b.t !== 'p'; })};
+      c.tl = it.tl || tl;
       add.push(c);
     });
     add.forEach(function (c) { to.items.push(c); });
