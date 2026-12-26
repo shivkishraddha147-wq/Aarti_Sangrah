@@ -353,7 +353,7 @@
     var b = B(), m = modOf(S.mod);
     return '<div class="cov"><div class="cov-frame"><div class="cov-om">ॐ</div>' +
       '<div class="cov-inv">' + esc(D(b.invoke)) + '</div>' +
-      '<h1>' + esc(D(modName(m))) + '</h1><div class="cov-sub">' + esc(D(b.cover)) + '</div>' +
+      '<h1>' + esc(D(modName(m))) + '</h1>' + (m.subs && S.sub ? '<div class="cov-kand" style="font-size:calc(1.9rem*var(--fs));font-weight:700;color:var(--accent);margin:2px 0 8px">' + esc(D(S.sub)) + '</div>' : '') + '<div class="cov-sub">' + esc(D(b.cover)) + '</div>' +
       '<div class="cov-lang">' + esc(D(b.name)) + '</div>' +
       '<button class="cov-open" data-go="1">' + (S.mode === 'rom' ? 'Kholein' : 'खोलें') + ' ›</button>' +
       '<div class="cov-hint">' + (S.mode === 'rom' ? 'page palatne ke liye swipe karein' : 'पन्ना पलटने के लिए स्वाइप करें') + '</div></div></div>';
@@ -427,7 +427,7 @@
     stage.appendChild(measureLeaf);
     mb = measureLeaf.querySelector('.p-body');
     var b = B(), pages = [{kind: 'cover'}], m = modOf(S.mod), L = itemsOf(S.mod, S.lang);
-    var ib = [{t: 'ixh', x: D(modName(m))}];
+    var ib = [{t: 'ixh', x: D(modName(m) + (m.subs && S.sub ? ' · ' + S.sub : ''))}];
     var mkk = (S.mod !== 'fav' && S.mod !== 'recent' && m.cat !== 'jaap') ? S.marks[S.lang][S.mod] : null;
     function ent(k) { var it = b.items[k]; return {t: 'ixe', k: k, x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it)), mk: !!(mkk && mkk.t === it.title)}; }
     if (mkk && titleIdx(S.lang)[mkk.t] != null && L.length) { var mit = b.items[titleIdx(S.lang)[mkk.t]]; ib.push({t: 'ixm', x: D('बुकमार्क पर जाएँ'), sub: D(mit.title, tlOf(mit))}); }
@@ -604,7 +604,7 @@
     app.setAttribute('data-view', v);
     if (v === 'home') renderHome();
     else if (v === 'menu') renderMenu();
-    var m = v === 'book' ? modName(modOf(S.mod)) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'आरती संग्रह';
+    var m = v === 'book' ? (modOf(S.mod).subs && S.sub ? S.sub + ' · अर्थ' : modName(modOf(S.mod))) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'आरती संग्रह';
     $('.bar .ttl').textContent = v === 'book' ? (S.lang === 'hi' ? 'हिन्दी · ' : 'मराठी · ') + m : m;
     if (!init) { try { history.pushState({v: v}, ''); } catch (e) {} }
   }
