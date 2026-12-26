@@ -837,4 +837,26 @@
   window.__app = S; window.__goTo = goTo;
   window.__open = function (l, m) { S.lang = l; S.mod = m; S.cur = null; showView('book'); openAtMark(); };
   try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); } catch (e) {}
+
+  /* ---------- content protection (best effort: a web page cannot fully block OS screenshots / screen recording) ---------- */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '@media print{html,body{display:none!important}}#app,#app *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#shield{position:fixed;inset:0;z-index:99999;background:#000;color:#c9a46a;display:none;align-items:center;justify-content:center;text-align:center;font:600 1.1rem system-ui,sans-serif;padding:20px}#shield.on{display:flex}';
+    document.head.appendChild(st);
+    var sh = document.createElement('div'); sh.id = 'shield'; sh.textContent = 'सामग्री सुरक्षित है · जारी रखने के लिए स्क्रीन छुएँ'; document.body.appendChild(sh);
+    var t = null;
+    function on(ms) { sh.classList.add('on'); clearTimeout(t); if (ms) t = setTimeout(off, ms); }
+    function off() { sh.classList.remove('on'); }
+    ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(function (e) { document.addEventListener(e, function (ev) { ev.preventDefault(); }, true); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) on(0); });
+    window.addEventListener('pagehide', function () { on(0); });
+    window.addEventListener('blur', function () { on(0); });
+    ['pointerdown', 'touchstart', 'focus'].forEach(function (e) { window.addEventListener(e, function () { if (!document.hidden) off(); }, true); });
+    sh.addEventListener('pointerdown', off);
+    window.addEventListener('keyup', function (e) { if (e.key === 'PrintScreen') { on(2500); try { navigator.clipboard.writeText(''); } catch (x) {} } });
+    window.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      if (e.key === 'PrintScreen' || ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's')) || (e.metaKey && e.shiftKey && /[345]/.test(k)) || (e.shiftKey && e.metaKey && k === 's')) { e.preventDefault(); on(2500); }
+    }, true);
+  })();
 })();
