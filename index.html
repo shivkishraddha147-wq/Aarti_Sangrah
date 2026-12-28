@@ -2,12 +2,12 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<title>आरती संग्रह · Aarti Sangrah</title>
-<meta name="claude:search" content="A book-style devotional app, Aarti Sangrah, with Hindi and Marathi aartis, pooja kathas and prarthanas. Open it from an index page, turn pages like a paperback by swiping, and switch every page between Devanagari and Hinglish (roman) script. Warm paper look with saffron accents and a night mode; works on phone browsers and can be added to the home screen.">
+<title>नित्यश्रद्धा · Nityashraddha</title>
+<meta name="claude:search" content="A book-style devotional app, Nityashraddha, with Hindi and Marathi aartis, pooja kathas and prarthanas. Open it from an index page, turn pages like a paperback by swiping, and switch every page between Devanagari and Hinglish (roman) script. Warm paper look with saffron accents and a night mode; works on phone browsers and can be added to the home screen.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="आरती संग्रह">
+<meta name="apple-mobile-web-app-title" content="नित्यश्रद्धा">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#7a1f12">
 <link rel="manifest" href="manifest.webmanifest">
@@ -136,7 +136,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <header class="bar">
   <button id="backBtn" aria-label="Back / पीछे">‹</button>
   <button id="btnIdx" aria-label="Index / अनुक्रमणिका">☰</button>
-  <div class="ttl">आरती संग्रह</div>
+  <div class="ttl">नित्यश्रद्धा</div>
   <button id="fMinus" aria-label="Smaller text">A−</button>
   <button id="fPlus" aria-label="Bigger text">A+</button>
   <button id="nightBtn" aria-label="Night mode">☾</button>
@@ -305,7 +305,7 @@ if (typeof module !== 'undefined') module.exports = Translit;
 /* Content data. t: h=heading, v=verse, r=refrain, p=paragraph, n=note. sa:true => Sanskrit transliteration */
 var BOOKS = {
 hi: {
-  name: 'हिन्दी', cover: 'आरती संग्रह', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
+  name: 'हिन्दी', cover: 'नित्यश्रद्धा', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
   cats: {aarti: 'आरती', katha: 'कथा', prarthana: 'प्रार्थना / श्लोक'},
   items: [
   {cat:'aarti', title:'जय गणेश देवा', sub:'श्री गणेश आरती', blocks:[
@@ -457,7 +457,7 @@ hi: {
 },
 
 mr: {
-  name: 'मराठी', cover: 'आरती संग्रह', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
+  name: 'मराठी', cover: 'नित्यश्रद्धा', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
   cats: {aarti: 'आरती', katha: 'कथा', prarthana: 'प्रार्थना / श्लोक'},
   items: [
   {cat:'aarti', title:'सुखकर्ता दुःखहर्ता', sub:'श्री गणपतीची आरती', blocks:[
@@ -1006,7 +1006,7 @@ var fix={"श्री हनुमान चालीसा":[{"t":"h","x":"द
   try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; if (jj.m) S.jm = jj.m; if (jj.k > 0) S.jk = jj.k; if (jj.a > 0) S.ja = jj.a; if (jj.d && typeof jj.d === 'object') S.jd = jj.d; if (typeof jj.ts === 'number') S.jts = jj.ts; if (jj.tm === 'ma') S.jtm = 'ma'; } catch (e) {}
   function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt, m: S.jm, k: S.jk, a: S.ja, d: S.jd, ts: S.jts, tm: S.jtm})); } catch (e) {} }
   try {
-    var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
+    var j = JSON.parse(localStorage.getItem('nityashraddha-v1') || localStorage.getItem('aarti-sangrah-v1') || '{}');
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
     if (typeof j.fs === 'number' && j.fs >= 0.8 && j.fs <= 1.7) S.fs = j.fs;
     S.night = !!j.night;
@@ -1016,7 +1016,7 @@ var fix={"श्री हनुमान चालीसा":[{"t":"h","x":"द
     if (Array.isArray(j.recent)) S.recent = j.recent.filter(function (x) { return x && typeof x.t === 'string' && (x.l === 'hi' || x.l === 'mr'); }).slice(0, 20);
   } catch (e) {}
   function save() {
-    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, marks: S.marks, recent: S.recent})); } catch (e) {}
+    try { localStorage.setItem('nityashraddha-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, marks: S.marks, recent: S.recent})); } catch (e) {}
   }
 
   /* ---------- helpers ---------- */
@@ -1576,7 +1576,7 @@ var fix={"श्री हनुमान चालीसा":[{"t":"h","x":"द
       var f = S.favs[l].length;
       return '<button class="tile big" data-pick="' + l + '"><b>' + nm + '</b><i>' + en + '</i>' + (f ? '<span class="tc">♥ ' + dn(f) + '</span>' : '') + '</button>';
     }
-    h.innerHTML = '<div class="hm"><div class="hm-om">ॐ</div><div class="hm-inv">श्री गणेशाय नमः</div><h1>आरती संग्रह</h1>' +
+    h.innerHTML = '<div class="hm"><div class="hm-om">ॐ</div><div class="hm-inv">श्री गणेशाय नमः</div><h1>नित्यश्रद्धा</h1>' +
       '<div class="hm-sub">भाषा चुनें · Bhasha chunein</div>' + tile('hi', 'हिन्दी', 'Hindi') + tile('mr', 'मराठी', 'Marathi') + (isStandalone() ? '' : '<button class="instb" data-install="1">📲 ऐप इंस्टॉल करें · Install app</button>') + '<div class="instn" id="instn"></div></div>';
   }
   function renderMenu() {
@@ -1602,7 +1602,7 @@ var fix={"श्री हनुमान चालीसा":[{"t":"h","x":"द
     app.setAttribute('data-view', v);
     if (v === 'home') renderHome();
     else if (v === 'menu') renderMenu();
-    var m = v === 'book' ? (modOf(S.mod).subs && S.sub ? S.sub + ' · अर्थ' : modName(modOf(S.mod))) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'आरती संग्रह';
+    var m = v === 'book' ? (modOf(S.mod).subs && S.sub ? S.sub + ' · अर्थ' : modName(modOf(S.mod))) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'नित्यश्रद्धा';
     $('.bar .ttl').textContent = v === 'book' ? (S.lang === 'hi' ? 'हिन्दी · ' : 'मराठी · ') + m : m;
     if (!init) { try { history.pushState({v: v}, ''); } catch (e) {} }
   }
@@ -1668,7 +1668,7 @@ var fix={"श्री हनुमान चालीसा":[{"t":"h","x":"द
         bellAudio.addEventListener('pause', function () { if (S.bell) { S.bell = false; bellUI(); } });
         try {
           if ('mediaSession' in navigator) {
-            navigator.mediaSession.metadata = new MediaMetadata({title: 'घंटी · Ghanti', artist: 'आरती संग्रह'});
+            navigator.mediaSession.metadata = new MediaMetadata({title: 'घंटी · Ghanti', artist: 'नित्यश्रद्धा'});
             navigator.mediaSession.setActionHandler('pause', function () { bellSet(false); });
             navigator.mediaSession.setActionHandler('play', function () { bellSet(true); });
           }

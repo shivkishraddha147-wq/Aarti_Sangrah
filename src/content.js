@@ -1,7 +1,7 @@
 /* Content data. t: h=heading, v=verse, r=refrain, p=paragraph, n=note. sa:true => Sanskrit transliteration */
 var BOOKS = {
 hi: {
-  name: 'हिन्दी', cover: 'आरती संग्रह', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
+  name: 'हिन्दी', cover: 'नित्यश्रद्धा', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
   cats: {aarti: 'आरती', katha: 'कथा', prarthana: 'प्रार्थना / श्लोक'},
   items: [
   {cat:'aarti', title:'जय गणेश देवा', sub:'श्री गणेश आरती', blocks:[
@@ -153,7 +153,7 @@ hi: {
 },
 
 mr: {
-  name: 'मराठी', cover: 'आरती संग्रह', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
+  name: 'मराठी', cover: 'नित्यश्रद्धा', coverSub: 'आरती · कथा · प्रार्थना', invoke: 'श्री गणेशाय नमः', indexTitle: 'अनुक्रमणिका',
   cats: {aarti: 'आरती', katha: 'कथा', prarthana: 'प्रार्थना / श्लोक'},
   items: [
   {cat:'aarti', title:'सुखकर्ता दुःखहर्ता', sub:'श्री गणपतीची आरती', blocks:[

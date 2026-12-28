@@ -1,4 +1,4 @@
-# आरती संग्रह · Aarti Sangrah
+# नित्यश्रद्धा · Nityashraddha
 
 Book-style Hindi and Marathi aarti, katha and prarthana app. Works on Android and iPhone browsers; add to home screen to install.
 

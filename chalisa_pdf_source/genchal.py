@@ -18,7 +18,7 @@ EXTRA='''
 .note{font-size:10pt;color:#6a5030;text-align:center;margin:6mm 0 0}
 .toc .row{font-size:10.5pt;line-height:1.0;margin:0}.toc .row .t{font-size:10.5pt}
 h2.ix{margin-bottom:2mm;font-size:18pt;padding-bottom:2mm}
-.disc{margin:4mm 0 0;padding:2mm 3mm;break-inside:avoid;border:1px solid #c9a46a;background:#fbf3e2;font-size:9pt;line-height:1.4;color:#5a3a1a;text-align:left}
+.disc{margin:4mm 0 0;padding:2mm 3mm;break-inside:avoid;border:1px solid #c9a46a;background:#f6f6f6;font-size:9pt;line-height:1.4;color:#5a3a1a;text-align:left}
 .disc b{color:#7a1f12}
 '''
 def units(k):
@@ -34,7 +34,7 @@ def mool_of(bl,key):
     return bl[int(key)]['x']
 def build(pages=None,mk=True):
     o=['<html><head><meta charset="utf-8"><style>'+CSS+EXTRA+'</style></head><body>']
-    o.append('<div class="cover"><div class="om">ॐ</div><h1>चालीसा संग्रह<br>अर्थ सहित व्याख्या</h1><div class="rule"></div><div class="sub">%s पाठ · मूल पाठ के बाद सरल हिन्दी अर्थ और व्याख्या</div><div class="cl">आरती संग्रह</div></div>'%dn(len(r)))
+    o.append('<div class="cover"><div class="om">ॐ</div><h1>चालीसा संग्रह<br>अर्थ सहित व्याख्या</h1><div class="rule"></div><div class="sub">%s पाठ · मूल पाठ के बाद सरल हिन्दी अर्थ और व्याख्या</div><div class="cl">नित्यश्रद्धा</div></div>'%dn(len(r)))
     o.append('<h2 class="ix">विषय-सूची</h2><div class="toc">')
     for k,it in enumerate(r):
         pg=dn(pages[k]) if pages else '००'
@@ -67,4 +67,4 @@ with sync_playwright() as p:
     rd=PdfReader(out); wr=PdfWriter(); wr.append(rd)
     wr.add_outline_item('विषय-सूची',1)
     for k,it in enumerate(r): wr.add_outline_item(it['title'],pages[k]-1)
-    wr.add_metadata({'/Title':'चालीसा संग्रह · अर्थ सहित व्याख्या','/Author':'आरती संग्रह'}); wr.write(out)
+    wr.add_metadata({'/Title':'चालीसा संग्रह · अर्थ सहित व्याख्या','/Author':'नित्यश्रद्धा'}); wr.write(out)

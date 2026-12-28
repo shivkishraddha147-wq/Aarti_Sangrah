@@ -8,7 +8,7 @@
   try { var jj = JSON.parse(localStorage.getItem('aarti-jp-v1') || '{}'); if (jj.c && typeof jj.c === 'object') S.jp = jj.c; if (jj.s === false) S.jsnd = false; if (jj.t > 0) S.jt = jj.t; if (jj.m) S.jm = jj.m; if (jj.k > 0) S.jk = jj.k; if (jj.a > 0) S.ja = jj.a; if (jj.d && typeof jj.d === 'object') S.jd = jj.d; if (typeof jj.ts === 'number') S.jts = jj.ts; if (jj.tm === 'ma') S.jtm = 'ma'; } catch (e) {}
   function saveJp() { try { localStorage.setItem('aarti-jp-v1', JSON.stringify({c: S.jp, s: S.jsnd, t: S.jt, m: S.jm, k: S.jk, a: S.ja, d: S.jd, ts: S.jts, tm: S.jtm})); } catch (e) {} }
   try {
-    var j = JSON.parse(localStorage.getItem('aarti-sangrah-v1') || '{}');
+    var j = JSON.parse(localStorage.getItem('nityashraddha-v1') || localStorage.getItem('aarti-sangrah-v1') || '{}');
     if (j.mode === 'dev' || j.mode === 'rom') S.mode = j.mode;
     if (typeof j.fs === 'number' && j.fs >= 0.8 && j.fs <= 1.7) S.fs = j.fs;
     S.night = !!j.night;
@@ -18,7 +18,7 @@
     if (Array.isArray(j.recent)) S.recent = j.recent.filter(function (x) { return x && typeof x.t === 'string' && (x.l === 'hi' || x.l === 'mr'); }).slice(0, 20);
   } catch (e) {}
   function save() {
-    try { localStorage.setItem('aarti-sangrah-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, marks: S.marks, recent: S.recent})); } catch (e) {}
+    try { localStorage.setItem('nityashraddha-v1', JSON.stringify({lang: S.lang, mode: S.mode, fs: S.fs, night: S.night, vol: S.vol, favs: S.favs, marks: S.marks, recent: S.recent})); } catch (e) {}
   }
 
   /* ---------- helpers ---------- */
@@ -578,7 +578,7 @@
       var f = S.favs[l].length;
       return '<button class="tile big" data-pick="' + l + '"><b>' + nm + '</b><i>' + en + '</i>' + (f ? '<span class="tc">♥ ' + dn(f) + '</span>' : '') + '</button>';
     }
-    h.innerHTML = '<div class="hm"><div class="hm-om">ॐ</div><div class="hm-inv">श्री गणेशाय नमः</div><h1>आरती संग्रह</h1>' +
+    h.innerHTML = '<div class="hm"><div class="hm-om">ॐ</div><div class="hm-inv">श्री गणेशाय नमः</div><h1>नित्यश्रद्धा</h1>' +
       '<div class="hm-sub">भाषा चुनें · Bhasha chunein</div>' + tile('hi', 'हिन्दी', 'Hindi') + tile('mr', 'मराठी', 'Marathi') + (isStandalone() ? '' : '<button class="instb" data-install="1">📲 ऐप इंस्टॉल करें · Install app</button>') + '<div class="instn" id="instn"></div></div>';
   }
   function renderMenu() {
@@ -604,7 +604,7 @@
     app.setAttribute('data-view', v);
     if (v === 'home') renderHome();
     else if (v === 'menu') renderMenu();
-    var m = v === 'book' ? (modOf(S.mod).subs && S.sub ? S.sub + ' · अर्थ' : modName(modOf(S.mod))) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'आरती संग्रह';
+    var m = v === 'book' ? (modOf(S.mod).subs && S.sub ? S.sub + ' · अर्थ' : modName(modOf(S.mod))) : v === 'menu' ? (S.lang === 'hi' ? 'हिन्दी' : 'मराठी') : 'नित्यश्रद्धा';
     $('.bar .ttl').textContent = v === 'book' ? (S.lang === 'hi' ? 'हिन्दी · ' : 'मराठी · ') + m : m;
     if (!init) { try { history.pushState({v: v}, ''); } catch (e) {} }
   }
@@ -670,7 +670,7 @@
         bellAudio.addEventListener('pause', function () { if (S.bell) { S.bell = false; bellUI(); } });
         try {
           if ('mediaSession' in navigator) {
-            navigator.mediaSession.metadata = new MediaMetadata({title: 'घंटी · Ghanti', artist: 'आरती संग्रह'});
+            navigator.mediaSession.metadata = new MediaMetadata({title: 'घंटी · Ghanti', artist: 'नित्यश्रद्धा'});
             navigator.mediaSession.setActionHandler('pause', function () { bellSet(false); });
             navigator.mediaSession.setActionHandler('play', function () { bellSet(true); });
           }
