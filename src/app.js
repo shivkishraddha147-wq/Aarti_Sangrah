@@ -35,6 +35,7 @@
   var MODS = [
     {id: 'aarti', cat: 'aarti', ic: '🪔', hi: 'आरती', mr: 'आरती', en: 'Aarti'},
     {id: 'chalisa', cat: 'chalisa', ic: '📿', hi: 'चालीसा', mr: 'चालीसा', en: 'Chalisa'},
+    {id: 'chalvy', cat: 'chalvy', ic: '📿', hi: 'चालीसा · अर्थ-व्याख्या', mr: 'चालीसा · अर्थ-व्याख्या', en: 'Chalisa · Meaning & commentary', hide: 1},
     {id: 'katha', cat: 'katha', ic: '📖', hi: 'कथा', mr: 'कथा', en: 'Katha'},
     {id: 'sapt', cat: 'saptashati', ic: '🔱', hi: 'दुर्गा सप्तशती', mr: 'दुर्गा सप्तशती', en: 'Durga Saptashati'},
     {id: 'saptvy', cat: 'saptvy', ic: '🔱', hi: 'सप्तशती · अनुवाद', mr: 'सप्तशती · अनुवाद', en: 'Saptashati · Hindi meaning', hide: 1},
@@ -332,7 +333,7 @@
       case 'ixc': return '<h3 class="ixc">' + esc(b.x) + '</h3>';
       case 'ixm': var mpg = markPageIdx(S.mod); return '<button class="ixm" data-gomark="1"><span class="ixmi">🔖</span><span class="ixt"><b>' + esc(b.x) + '</b><i>' + esc(b.sub) + (mpg > 0 ? ' · ' + LB('पन्ना', 'page') + ' ' + jpNum(mpg) : '') + '</i></span></button>';
       case 'jp': return jpHTML(b);
-      case 'ixe': return '<button class="ix' + (b.mk ? ' mk' : '') + '" data-item="' + b.k + '"><span class="ixt"><b>' + (b.mk ? '🔖 ' : '') + esc(b.x) + '</b><i>' + esc(b.sub) + '</i></span><span class="ixn">' + (S.itemStart[b.k] != null ? S.itemStart[b.k] : '00') + '</span></button>';
+      case 'ixe': return '<button class="ix' + (b.mk ? ' mk' : '') + '" data-item="' + b.k + '"><span class="ixt"><b>' + (b.mk ? '🔖 ' : '') + esc(b.x) + '</b><i>' + esc(b.sub) + '</i></span><span class="ixn">' + (S.itemStart[b.k] != null ? S.itemStart[b.k] : '…') + '</span></button>';
     }
     return '';
   }
@@ -379,7 +380,7 @@
 
   /* ---------- pagination ---------- */
   var mb = null;
-  function setBlocks(arr) { mb.innerHTML = arr.map(blockHTML).join(''); }
+  function setBlocks(arr) { mb.innerHTML = arr.map(function (x) { return x._h || (x._h = blockHTML(x)); }).join(''); }
   function fits() { return mb.scrollHeight <= mb.clientHeight + 1; }
 
   function paginate(blocks, make) {
@@ -435,7 +436,7 @@
       var msg = S.mod === 'fav' ? 'अभी कोई पसंदीदा नहीं है। किसी भी आरती, चालीसा या कथा के पन्ने पर ♡ दबाएँ।' : S.mod === 'recent' ? 'अभी तक कुछ नहीं पढ़ा गया।' : 'इस खंड की सामग्री जल्द जोड़ी जाएगी।';
       ib.push({t: 'n', x: D(msg)});
     } else if (S.mod === 'fav') {
-      ['aarti', 'chalisa', 'katha', 'saptashati', 'saptvy', 'prarthana', 'jaap', 'sundar', 'manas', 'manasvy', 'gita', 'gitavy'].forEach(function (c) {
+      ['aarti', 'chalisa', 'chalvy', 'katha', 'saptashati', 'saptvy', 'prarthana', 'jaap', 'sundar', 'manas', 'manasvy', 'gita', 'gitavy'].forEach(function (c) {
         var ks = L.filter(function (k) { return b.items[k].cat === c; });
         if (!ks.length) return;
         ib.push({t: 'ixc', x: D(modName(modOf(c)))});
@@ -448,21 +449,48 @@
       if (it.grp) e.x = D(it.title === it.grp ? 'सम्पूर्ण ' + it.grp : it.title.replace(it.grp + ' · ', ''), tlOf(it));
       ib.push(e);
     }); }
-    S.itemStart = {};
+    S.itemStart = {}; S.ipg = {};
     var ip = paginate(ib, function (arr) { return {kind: 'index', blocks: arr}; });
-    pages = pages.concat(ip);
-    L.forEach(function (k) {
+    var coverPg = {kind: 'cover'}, tok = S.tok = (S.tok || 0) + 1;
+    function pgItem(k) {
+      if (S.ipg[k]) return;
       var it = b.items[k];
       var blocks = [{t: 'title', x: D(it.title, tlOf(it)), sub: D(subOf(it), tlOf(it)), bi: -1}];
       it.blocks.forEach(function (bl, bi) { blocks.push({t: bl.t, x: D(bl.x, bl.sa ? 'sa' : tlOf(it)), bi: bi}); });
-      var ps = it.jp ? [{kind: 'item', item: k, blocks: [{t: 'jp', x: D(it.blocks[0].x, 'sa'), k: k, bi: 0}], bi0: 0}] : paginate(blocks, function (arr) {
+      S.ipg[k] = it.jp ? [{kind: 'item', item: k, blocks: [{t: 'jp', x: D(it.blocks[0].x, 'sa'), k: k, bi: 0}], bi0: 0}] : paginate(blocks, function (arr) {
         return {kind: 'item', item: k, blocks: arr, bi0: arr[0].bi};
       });
-      S.itemStart[k] = pages.length;
-      pages = pages.concat(ps);
-    });
-    S.pages = pages;
-    /* the index shows page numbers: they depend only on count, heights equal, so set now */
+    }
+    function assemble() {
+      var cp = S.pages && S.pages[S.idx], pg = [coverPg].concat(ip);
+      S.itemStart = {};
+      L.forEach(function (k) { if (S.ipg[k]) { S.itemStart[k] = pg.length; pg = pg.concat(S.ipg[k]); } });
+      S.pages = pg;
+      S.loading = L.some(function (k) { return !S.ipg[k]; });
+      var ni = cp ? pg.indexOf(cp) : -1;
+      if (ni >= 0) S.idx = ni;
+    }
+    S.pgItem = pgItem; S.assemble = assemble;
+    var anchorK = anchor && anchor.kind === 'item' ? anchor.item : null;
+    if (anchorK != null && L.indexOf(anchorK) >= 0) pgItem(anchorK);
+    S.pages = null; assemble();
+    var pages = S.pages;
+    function pgNum() { var N = S.pages.length; $('#pg').textContent = S.idx === 0 ? (S.mode === 'rom' ? 'Aavaran' : 'आवरण') : S.idx + ' / ' + (N - 1) + (S.loading ? '+' : ''); $('#next').disabled = S.idx >= N - 1 && !S.loading; }
+    var ord = L.slice(), st0 = anchorK != null ? ord.indexOf(anchorK) : -1;
+    if (st0 >= 0) ord = ord.slice(st0 + 1).concat(ord.slice(0, st0));
+    function bg() {
+      if (tok !== S.tok || S.view !== 'book') return;
+      if (S.busy || (gs && gs.drag)) { setTimeout(bg, 300); return; }
+      var t0 = Date.now(), did = false;
+      while (ord.length && Date.now() - t0 < 25) { var kk = ord.shift(); if (!S.ipg[kk]) { pgItem(kk); did = true; } }
+      if (did) {
+        assemble(); pgNum();
+        var cp2 = S.pages[S.idx];
+        if (cp2 && cp2.kind === 'index' && !S.busy) { var sc = $('.p-body', book); var top = sc ? sc.scrollTop : 0; mount(leaf(S.idx)); sc = $('.p-body', book); if (sc) sc.scrollTop = top; }
+      }
+      if (ord.length) setTimeout(bg, 30); else { S.loading = false; pgNum(); }
+    }
+    if (ord.length) setTimeout(bg, 60);
     /* restore position */
     var idx = 0;
     if (anchor) {
@@ -492,10 +520,10 @@
   function mount(el) { book.innerHTML = ''; book.className = ''; book.appendChild(el); }
   function updateNav() {
     var N = S.pages.length;
-    $('#pg').textContent = S.idx === 0 ? (S.mode === 'rom' ? 'Aavaran' : 'आवरण') : S.idx + ' / ' + (N - 1);
+    $('#pg').textContent = S.idx === 0 ? (S.mode === 'rom' ? 'Aavaran' : 'आवरण') : S.idx + ' / ' + (N - 1) + (S.loading ? '+' : '');
     if (TTS.on) ttsStop();
     $('#prev').disabled = S.idx <= 0;
-    $('#next').disabled = S.idx >= N - 1;
+    $('#next').disabled = S.idx >= N - 1 && !S.loading;
     var p = S.pages[S.idx];
     if (p && p.kind === 'item') noteRecent(p.item);
     document.documentElement.lang = S.lang || 'hi';
@@ -590,7 +618,7 @@
       gs.forEach(function (g) { html += '<button class="tile" data-sub="' + esc(g) + '"><b>' + esc(D(g)) + '</b><span class="tc">' + dn(gc[g]) + ' भाग</span></button>'; });
       h.innerHTML = html + '</div>'; return;
     }
-    var order = ['fav', 'recent', 'aarti', 'chalisa', 'katha', 'sapt', 'saptvy', 'prarthana', 'jaap', 'sundar', 'manas', 'manasvy', 'gita', 'gitavy'];
+    var order = ['fav', 'recent', 'aarti', 'chalisa', 'chalvy', 'katha', 'sapt', 'saptvy', 'prarthana', 'jaap', 'sundar', 'manas', 'manasvy', 'gita', 'gitavy'];
     order.forEach(function (id) {
       var m = modOf(id), n = tileCount(m), soon = !n && id !== 'fav' && id !== 'recent';
       if (m.hide && !n) return;
@@ -775,9 +803,9 @@
       var rk = +t.getAttribute('data-jpreset'), rkey = jpKey(rk);
       if ((S.jp[rkey] || 0) > 0 && window.confirm(S.mode === 'rom' ? 'Is jaap ki ginti 0 karein?' : 'इस जाप की गिनती शून्य करें?')) { S.jp[rkey] = 0; saveJp(); var rr = t.closest('.jpw'); if (rr) jpUpdate(rr, 0, true); }
     } else if (t.hasAttribute('data-gomark')) {
-      var gm = markPageIdx(S.mod); if (gm >= 0) goTo(gm);
+      var mkx = S.marks[S.lang][S.mod], tix = titleIdx(S.lang); if (mkx && tix[mkx.t] != null && S.pgItem) { S.pgItem(tix[mkx.t]); S.assemble(); } var gm = markPageIdx(S.mod); if (gm >= 0) goTo(gm);
     } else if (t.hasAttribute('data-item')) {
-      goTo(S.itemStart[+t.getAttribute('data-item')]);
+      var dk = +t.getAttribute('data-item'); if (S.pgItem) { S.pgItem(dk); S.assemble(); } goTo(S.itemStart[dk]);
     } else if (t.hasAttribute('data-go')) {
       goTo(+t.getAttribute('data-go'));
     } else if (t.hasAttribute('data-pick')) {
