@@ -20,6 +20,7 @@ EXTRA='''
 h2.ix{margin-bottom:2mm;font-size:18pt;padding-bottom:2mm}
 .disc{margin:4mm 0 0;padding:2mm 3mm;break-inside:avoid;border:1px solid #c9a46a;background:#f6f6f6;font-size:9pt;line-height:1.4;color:#5a3a1a;text-align:left}
 .disc b{color:#7a1f12}
+.pic{break-before:page;text-align:center;break-after:avoid}.pic img{width:112mm;height:auto;border:1.2px solid #333;display:block;margin:2mm auto 0}.pic .cap{font-size:15pt;color:#222;margin-top:4mm}
 '''
 def units(k):
     d={}
@@ -40,9 +41,10 @@ def build(pages=None,mk=True):
         pg=dn(pages[k]) if pages else '००'
         o.append(f'<div class="row"><span class="t">{dn(k+1)}. {html.escape(it["title"])}</span><span class="d"></span><span class="p">{pg}</span></div>')
     o.append('</div>')
-    o.append('<div class="disc"><b>सूचना:</b> यह अर्थ और व्याख्या AI द्वारा मूल पाठ से सरल शब्दों में लिखी गई है। मूल पाठ अलग-अलग प्रकाशनों में थोड़ा भिन्न मिलता है, इसलिए कृपया अपनी परम्परा के प्रामाणिक संस्करण से मिलान करके ही पाठ करें।</div>')
+    if not __import__('os').environ.get('NODISC'): o.append('<div class="disc"><b>सूचना:</b> यह अर्थ और व्याख्या AI द्वारा मूल पाठ से सरल शब्दों में लिखी गई है। मूल पाठ अलग-अलग प्रकाशनों में थोड़ा भिन्न मिलता है, इसलिए कृपया अपनी परम्परा के प्रामाणिक संस्करण से मिलान करके ही पाठ करें।</div>')
     for k,it in enumerate(r):
         bl=it['blocks']
+        o.append(f'<div class="pic"><img src="file:///home/claude/chalimg/{k:02d}.jpg"><div class="cap">{html.escape(it["title"])}</div></div>')
         o.append(f'<div class="ch"><h2>{(f'<span class="mk">@@{k}@@</span>' if mk else '')}{html.escape(it["title"])}</h2><div class="tag">मूल पाठ</div>')
         for b in bl:
             if b['t']=='h': o.append(f'<div class="h">{html.escape(b["x"])}</div>')
